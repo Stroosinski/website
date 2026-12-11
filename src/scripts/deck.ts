@@ -37,7 +37,7 @@ function init() {
           file: link.getAttribute('href'),
           page: location.pathname,
         });
-        navigator.sendBeacon?.('/api/deck', new Blob([payload], { type: 'application/json' }));
+        navigator.sendBeacon?.('/api/deck/', new Blob([payload], { type: 'application/json' }));
       } catch {
         // licznik nigdy nie może zepsuć pobierania
       }
