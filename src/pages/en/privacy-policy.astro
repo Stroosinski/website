@@ -11,7 +11,7 @@ import LegalText from '@/components/LegalText.astro';
   <LegalText
     eyebrow="Legal notice"
     title="Privacy policy"
-    updated="Last updated: 11 August 2026"
+    updated="Last updated: 11 December 2026"
   >
     <p>
       This policy explains what personal data we collect through <strong>stolmar.co</strong>, why we
@@ -53,9 +53,13 @@ import LegalText from '@/components/LegalText.astro';
 
     <h3>Deck download</h3>
     <p>
-      Downloading the PDF <strong>requires no personal data</strong> and involves no data
-      collection. If you have consented to statistics, we record only an anonymous
-      “deck download” event, not linked to any individual.
+      Downloading the PDF <strong>requires no personal data</strong>. We count downloads,
+      recording only the date, the language version of the file and an approximate location
+      (country, region, city), which the server reads from the IP address at the moment of the
+      download. <strong>The IP address itself is not stored</strong> and no cookies are used -
+      such a record cannot be linked to any individual. We do this on the basis of our
+      legitimate interest (<strong>Art. 6(1)(f) GDPR</strong>): understanding where interest in
+      our services comes from.
     </p>
 
     <h3>Visit statistics</h3>
@@ -139,6 +143,11 @@ import LegalText from '@/components/LegalText.astro';
             <td>Visit statistics (only after consent)</td>
             <td>Ireland</td>
           </tr>
+          <tr>
+            <td>Google Ireland Limited</td>
+            <td>Spreadsheet with the deck download counter (no IP address)</td>
+            <td>Ireland</td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -163,6 +172,7 @@ import LegalText from '@/components/LegalText.astro';
         <strong>Statistical data</strong> - per Google Analytics settings, up to 14 months.
       </li>
       <li><strong>Server logs</strong> - short term, for security and diagnostics.</li>
+      <li><strong>Deck download counter</strong> - no longer than 3 years.</li>
     </ul>
 
     <h2>6. Your rights</h2>

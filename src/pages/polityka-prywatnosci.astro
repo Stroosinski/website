@@ -3,7 +3,7 @@
  * Polityka prywatności (PL).
  *
  * Treść opisuje wyłącznie to, co serwis faktycznie robi - sprawdzone w kodzie:
- * formularz kontaktowy (Formspree), pobranie prezentacji (bez zbierania danych),
+ * formularz kontaktowy (Formspree), pobranie prezentacji (licznik: data, kraj, miasto, bez IP),
  * Google Analytics 4 po zgodzie, hosting Vercel, pamięć przeglądarki na wybór
  * zgody i języka. Kategoria marketingowa jest opisana jako nieaktywna, bo
  * Meta Pixel nie jest obecnie wdrożony.
@@ -20,7 +20,7 @@ import LegalText from '@/components/LegalText.astro';
   <LegalText
     eyebrow="Informacja prawna"
     title="Polityka prywatności"
-    updated="Ostatnia aktualizacja: 11 sierpnia 2026"
+    updated="Ostatnia aktualizacja: 11 grudnia 2026"
   >
     <p>
       Ta polityka wyjaśnia, jakie dane osobowe zbieramy za pośrednictwem strony
@@ -66,9 +66,13 @@ import LegalText from '@/components/LegalText.astro';
 
     <h3>Pobranie prezentacji</h3>
     <p>
-      Pobranie pliku PDF <strong>nie wymaga podania żadnych danych</strong> i nie wiąże się
-      z ich zbieraniem. Jeżeli wyraziłeś zgodę na statystyki, rejestrujemy wyłącznie anonimowe
-      zdarzenie „pobranie prezentacji", bez powiązania z osobą.
+      Pobranie pliku PDF <strong>nie wymaga podania żadnych danych</strong>. Zliczamy pobrania,
+      zapisując wyłącznie datę, wersję językową pliku oraz przybliżoną lokalizację
+      (kraj, region, miasto), którą serwer odczytuje z adresu IP w chwili pobrania.
+      <strong>Samego adresu IP nie zapisujemy</strong>, nie używamy też plików cookie - takiego
+      wpisu nie da się powiązać z konkretną osobą. Robimy to w naszym prawnie uzasadnionym
+      interesie (<strong>art. 6 ust. 1 lit. f RODO</strong>): chcemy wiedzieć, skąd pochodzi
+      zainteresowanie naszą ofertą.
     </p>
 
     <h3>Statystyki odwiedzin</h3>
@@ -153,6 +157,11 @@ import LegalText from '@/components/LegalText.astro';
             <td>Statystyki odwiedzin (tylko po zgodzie)</td>
             <td>Irlandia</td>
           </tr>
+          <tr>
+            <td>Google Ireland Limited</td>
+            <td>Arkusz z licznikiem pobrań prezentacji (bez adresu IP)</td>
+            <td>Irlandia</td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -181,6 +190,9 @@ import LegalText from '@/components/LegalText.astro';
       </li>
       <li>
         <strong>Logi serwera</strong> - krótkoterminowo, do celów bezpieczeństwa i diagnostyki.
+      </li>
+      <li>
+        <strong>Licznik pobrań prezentacji</strong> - nie dłużej niż 3 lata.
       </li>
     </ul>
 

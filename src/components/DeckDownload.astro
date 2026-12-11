@@ -7,10 +7,9 @@
  * który wyśle prezentację automatycznie w załączniku (usługa Resend).
  * Układ pozostaje ten sam, więc zamiana z powrotem to podmiana prawej kolumny.
  *
- * Pobrania są zliczane: każde kliknięcie wysyła zdarzenie `deck_download`.
- * Po podpięciu Google Analytics licznik zacznie się wypełniać sam, bez zmian
- * w kodzie - zdarzenie czeka w kolejce (dataLayer) także wtedy, gdy Analytics
- * nie jest jeszcze załadowany.
+ * Pobrania są zliczane w arkuszu Google (data, kraj, region, miasto, język
+ * pliku - bez IP i bez cookies): src/scripts/deck.ts wysyła informację do
+ * api/deck.js, a ta do skryptu arkusza (scripts/deck-sheet.gs).
  */
 import { useTranslations, type Locale } from '@/i18n';
 import { DECK_FILES } from '@/config';

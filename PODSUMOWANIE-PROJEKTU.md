@@ -139,6 +139,14 @@ przekierowanie językowe (tylko na `/`, tylko raz, z pominięciem robotów).
   i tak instaluje wszystko przed buildem). Po podmianie zdjęcia źródłowego:
   `npm run images -- --force` (bez `--force` pomija istniejące pliki, bo git
   nie zachowuje dat modyfikacji, więc porównywanie dat jest bez sensu).
+- **Licznik pobrań prezentacji (od 2026-12-11)**: klik w "Pobierz prezentację"
+  → `src/scripts/deck.ts` wysyła `sendBeacon` na `/api/deck` → funkcja Vercela
+  `api/deck.js` dokłada kraj/region/miasto z nagłówków `x-vercel-ip-*` (IP NIE
+  jest zapisywane ani przekazywane, bez cookies) → wiersz w arkuszu Google przez
+  Apps Script (`scripts/deck-sheet.gs`, instrukcja w nagłówku pliku). Zmienne na
+  Vercelu: `DECK_SHEET_URL`, `DECK_SHEET_SECRET` - bez nich licznik po cichu nic
+  nie robi. Lokalnie `/api/deck` daje 404 (funkcje działają tylko na Vercelu).
+  Opisane w polityce prywatności PL/EN (art. 6 ust. 1 lit. f, retencja 3 lata).
 - **`scripts/prune-dist.mjs`**: usuwa z `dist/` oryginalne (niezoptymalizowane)
   zdjęcia po buildzie - do produkcji trafiają tylko warianty `.sm/.lg`.
 

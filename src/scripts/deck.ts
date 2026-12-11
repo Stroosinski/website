@@ -29,6 +29,18 @@ function init() {
         file: link.getAttribute('href'),
         lang: link.dataset.lang ?? document.documentElement.lang,
       });
+
+      // Licznik pobrań w arkuszu Google (api/deck.js): bez cookies i bez IP.
+      // sendBeacon nie blokuje pobierania i dociera nawet przy zamykaniu karty.
+      try {
+        const payload = JSON.stringify({
+          file: link.getAttribute('href'),
+          page: location.pathname,
+        });
+        navigator.sendBeacon?.('/api/deck', new Blob([payload], { type: 'application/json' }));
+      } catch {
+        // licznik nigdy nie może zepsuć pobierania
+      }
     });
   });
 }
