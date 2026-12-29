@@ -14,6 +14,8 @@ export default defineConfig({
   integrations: [
     react(),
     sitemap({
+      // strony robocze nie trafiają do mapy strony
+      filter: (page) => !page.includes('/prototyp'),
       i18n: {
         defaultLocale: 'pl',
         locales: { pl: 'pl-PL', en: 'en-US' },
