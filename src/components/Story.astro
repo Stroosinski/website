@@ -763,11 +763,12 @@ const items = services.slice(0, 3).map((sv, i) => ({ title: sv.t, meta: sv.n, sr
     --st-muted: #7e7e7a;
     --st-grey: #8d8a84;
   }
-  .st--light .st-end {
-    --st-black: #050505;
-    --st-ink: #0a0a0a;
-    --st-white: #ffffff;
-    --st-body: #c9c7c1;
+  .st--light .st-end__seen {
+    font-weight: 700;
+    color: #0a0a0a;
+  }
+  .st--light .st-end__rule {
+    background: linear-gradient(to bottom, #0a0a0a, rgba(10, 10, 10, 0));
   }
   .st--light .st-grain {
     mix-blend-mode: multiply;

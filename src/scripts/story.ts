@@ -308,14 +308,18 @@ function quietEnd(root: HTMLElement) {
   const rule = $('[data-st-end-rule]', root);
   const cta = $('[data-st-end-cta]', root);
   if (!section || !seen) return;
+  // jasna wersja: ciemne słowo w żółtej poświacie zamiast żółtego na czerni
+  const light = root.classList.contains('st--light');
 
   // słowo tli się, dopiero w środku ekranu łapie światło
   gsap.fromTo(
     seen,
-    { color: 'rgba(255,255,255,0.14)', textShadow: '0 0 0px rgba(239,211,43,0)' },
+    { color: light ? 'rgba(10,10,10,0.14)' : 'rgba(255,255,255,0.14)', textShadow: '0 0 0px rgba(239,211,43,0)' },
     {
-      color: '#EFD32B',
-      textShadow: '0 0 28px rgba(239,211,43,0.55)',
+      color: light ? '#0A0A0A' : '#EFD32B',
+      textShadow: light
+        ? '0 0 14px rgba(239,211,43,1), 0 0 30px rgba(239,211,43,1), 0 0 60px rgba(239,211,43,0.8)'
+        : '0 0 28px rgba(239,211,43,0.55)',
       ease: 'none',
       scrollTrigger: { trigger: seen, start: 'top 78%', end: 'top 46%', scrub: 0.6 },
     }
