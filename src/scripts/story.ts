@@ -62,26 +62,6 @@ function lamp(root: HTMLElement) {
   tl.to({}, { duration: 0.5 }, 1.2);
 }
 
-/** PROTOTYP: przełącznik wariantów okładki. */
-function covers(root: HTMLElement) {
-  const photo = $<HTMLImageElement>('[data-st-lamp-photo]', root);
-  const btns = $$<HTMLButtonElement>('[data-st-covers] button', root);
-  if (!photo || !btns.length) return;
-  const mark = (n: string) => btns.forEach((b) => b.classList.toggle('is-on', b.dataset.cover === n));
-  mark(photo.dataset.cover || '1');
-  btns.forEach((b) =>
-    b.addEventListener('click', () => {
-      photo.src = b.dataset.src || photo.src;
-      photo.style.setProperty('--pos', b.dataset.pos || '50% 45%');
-      photo.style.setProperty('--posm', b.dataset.posm || '50% 50%');
-      mark(b.dataset.cover || '1');
-      const url = new URL(location.href);
-      url.searchParams.set('cover', b.dataset.cover || '1');
-      history.replaceState(null, '', url);
-    })
-  );
-}
-
 /** Menu pojawia się dopiero po pierwszym przewinięciu. */
 function headerOnScroll() {
   const html = document.documentElement;
@@ -331,7 +311,6 @@ async function init() {
   // kolejność ma znaczenie: sekcje przypinane muszą powstać od góry do dołu
   headerOnScroll();
   lamp(root);
-  covers(root);
   fold(root);
   kadr(root);
   quietEnd(root);
