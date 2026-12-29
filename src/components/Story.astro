@@ -29,6 +29,7 @@ interface Props {
 const { lang, theme = 'dark' } = Astro.props;
 const light = theme === 'light';
 // jasna wersja: zdjęcie stockowe na otwarciu i cztery nasze realizacje w kolażu
+// zdjęcie stockowe: Unsplash, photo-1509967419530-da38b4704bc6 (kadr przycięty do twarzy)
 const stock = '/assets/imgc/cover/stock-hero.lg.webp';
 const collage = ['vogue', 'london-ribbons', 'leaves', 'copper-cages'].map((f) => `/assets/imgc/${f}.lg.webp`);
 const t = useTranslations(lang);
@@ -855,6 +856,9 @@ const items = services.slice(0, 3).map((sv, i) => ({ title: sv.t, meta: sv.n, sr
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+  .st-open__main > img {
+    object-position: 50% 38%;
   }
   .st-open__main {
     position: relative;
