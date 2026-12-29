@@ -33,6 +33,14 @@ const photos = [
   '/assets/imgc/showroom.lg.webp',
   '/assets/imgc/brand-exp.lg.webp',
 ];
+// PROTOTYP: warianty okładki do porównania (przełącznik w rogu, adres ?cover=N)
+const covers = [
+  { src: '/assets/imgc/cover/reserved-noc.webp', pos: '50% 45%', posm: '50% 50%' },
+  { src: '/assets/imgc/cover/parawan-miedz.webp', pos: '50% 35%', posm: '32% 50%' },
+  { src: '/assets/imgc/cover/reserved-vogue.webp', pos: '50% 50%', posm: '50% 50%' },
+  { src: '/assets/imgc/cover/reserved-galeria.webp', pos: '50% 35%', posm: '42% 50%' },
+  { src: '/assets/imgc/pos-hero-medicine.lg.webp', pos: '50% 45%', posm: '42% 50%' },
+];
 const items = services.slice(0, 3).map((sv, i) => ({ title: sv.t, meta: sv.n, src: photos[i] }));
 ---
 
@@ -53,13 +61,24 @@ const items = services.slice(0, 3).map((sv, i) => ({ title: sv.t, meta: sv.n, sr
         <img
           class="st-lamp__photo"
           data-st-lamp-photo
-          src="/assets/imgc/pos-hero-medicine.lg.webp"
-          alt={t('alt.wearMedicine')}
-          width="1600"
-          height="966"
+          src={covers[0].src}
+          style={`--pos:${covers[0].pos};--posm:${covers[0].posm}`}
+          alt={t('arch.h3')}
           fetchpriority="high"
           decoding="async"
         />
+        <script is:inline define:vars={{ covers }}>
+          (function () {
+            var n = parseInt(new URLSearchParams(location.search).get('cover') || '1', 10);
+            var c = covers[n - 1];
+            var im = document.querySelector('[data-st-lamp-photo]');
+            if (!c || !im || n === 1) return;
+            im.src = c.src;
+            im.style.setProperty('--pos', c.pos);
+            im.style.setProperty('--posm', c.posm);
+            im.dataset.cover = String(n);
+          })();
+        </script>
         <div class="st-lamp__scrim" aria-hidden="true"></div>
         <div class="st-lamp__light" aria-hidden="true">
           <span class="st-lamp__bar"></span>
@@ -75,6 +94,16 @@ const items = services.slice(0, 3).map((sv, i) => ({ title: sv.t, meta: sv.n, sr
               </Button>
             </div>
           </div>
+        </div>
+        <div class="st-covers" data-st-covers aria-label="Cover">
+          <span>Cover</span>
+          {
+            covers.map((c, i) => (
+              <button type="button" data-cover={i + 1} data-src={c.src} data-pos={c.pos} data-posm={c.posm}>
+                {i + 1}
+              </button>
+            ))
+          }
         </div>
         <div class="st-hero__cue" data-st-lamp-cue aria-hidden="true"><span><i></i></span></div>
       </div>
@@ -247,8 +276,47 @@ const items = services.slice(0, 3).map((sv, i) => ({ title: sv.t, meta: sv.n, sr
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 45%;
+    object-position: var(--pos, 50% 45%);
     will-change: transform, filter;
+  }
+  /* PROTOTYP: przełącznik wariantów okładki */
+  .st-covers {
+    position: absolute;
+    top: 22px;
+    right: 28px;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.6);
+    transition: opacity 0.3s ease;
+  }
+  .st-covers span {
+    margin-right: 6px;
+  }
+  .st-covers button {
+    width: 30px;
+    height: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 2px;
+    background: rgba(5, 5, 5, 0.55);
+    color: #fff;
+    font: inherit;
+    letter-spacing: 0;
+    cursor: pointer;
+  }
+  .st-covers button.is-on {
+    background: var(--st-yellow);
+    border-color: var(--st-yellow);
+    color: #0a0a0a;
+  }
+  .st-scrolled .st-covers {
+    opacity: 0;
+    pointer-events: none;
   }
   .st-on .st-lamp__photo {
     filter: brightness(0.06);
@@ -663,7 +731,11 @@ const items = services.slice(0, 3).map((sv, i) => ({ title: sv.t, meta: sv.n, sr
       padding: 0 24px 9vh;
     }
     .st-lamp__photo {
-      object-position: 42% 50%;
+      object-position: var(--posm, 42% 50%);
+    }
+    .st-covers {
+      top: 16px;
+      right: 16px;
     }
     .st-hero__cue {
       right: 24px;
