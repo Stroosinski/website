@@ -62,6 +62,56 @@ function lamp(root: HTMLElement) {
   tl.to({}, { duration: 0.5 }, 1.2);
 }
 
+/* ------------------------------------------------------------------ */
+/* 01b - jasna wersja: karta ze zdjęciem zwija się do kolażu          */
+/*       (BYQ: hero-to-collage-01, wartości ruchu jak we wzorcu)      */
+/* ------------------------------------------------------------------ */
+function open(root: HTMLElement) {
+  const track = $('[data-st-open-track]', root);
+  const stage = $('[data-st-open-stage]', root);
+  const main = $('[data-st-open-main]', root);
+  const title = $('[data-st-open-title]', root);
+  const left = $$('[data-st-open-left] > *', root);
+  const right = $$('[data-st-open-right] > *', root);
+  if (!track || !stage || !main || !title) return;
+
+  const SHRINK = 5.225;
+  const TITLE_AT = 1.306;
+  const TITLE = 1.829;
+  const SIDES_AT = 5.047;
+  const SIDE = 4.7;
+
+  // pole sceny bez pasków: u góry stoi menu (80 px), dookoła 8 px
+  const box = () => ({ w: stage.clientWidth - 16, h: stage.clientHeight - 88 });
+  const stacked = () => stage.clientWidth < 768;
+  const cardH = () => {
+    const { w, h } = box();
+    return stacked() ? Math.min(564, w * 1.1, h - w * 0.96) : Math.min(564, h - 96, w * 0.75);
+  };
+  const cardW = () => Math.min(box().w, (cardH() * 448) / 564);
+
+  gsap.set(left, { opacity: 0, xPercent: -20, scale: 0.7 });
+  gsap.set(right, { opacity: 0, xPercent: 20, scale: 0.7 });
+  const grow = { opacity: 1, xPercent: 0, scale: 1, duration: SIDE, stagger: 1 };
+
+  gsap
+    .timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: {
+        trigger: track,
+        start: 'top top',
+        end: 'bottom bottom',
+        pin: stage,
+        scrub: 0.8,
+        invalidateOnRefresh: true,
+      },
+    })
+    .fromTo(main, { width: '100%', height: '100%' }, { width: cardW, height: cardH, duration: SHRINK, ease: 'sine.out' }, 0)
+    .to(title, { opacity: 0, duration: TITLE }, TITLE_AT)
+    .to(left, grow, SIDES_AT)
+    .to(right, grow, SIDES_AT);
+}
+
 /** Menu pojawia się dopiero po pierwszym przewinięciu. */
 function headerOnScroll() {
   const html = document.documentElement;
@@ -311,6 +361,7 @@ async function init() {
   // kolejność ma znaczenie: sekcje przypinane muszą powstać od góry do dołu
   headerOnScroll();
   lamp(root);
+  open(root);
   fold(root);
   kadr(root);
   quietEnd(root);

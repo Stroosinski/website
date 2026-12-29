@@ -23,8 +23,14 @@ import Button from './Button.astro';
 
 interface Props {
   lang: Locale;
+  /** 'light' = druga, jasna wersja prototypu (inne otwarcie, jasne tło) */
+  theme?: 'dark' | 'light';
 }
-const { lang } = Astro.props;
+const { lang, theme = 'dark' } = Astro.props;
+const light = theme === 'light';
+// jasna wersja: zdjęcie stockowe na otwarciu i cztery nasze realizacje w kolażu
+const stock = '/assets/imgc/cover/stock-hero.lg.webp';
+const collage = ['vogue', 'london-ribbons', 'leaves', 'copper-cages'].map((f) => `/assets/imgc/${f}.lg.webp`);
 const t = useTranslations(lang);
 const services = (lang === 'pl' ? pl : en).services as { n: string; t: string }[];
 const showcase = (lang === 'pl' ? showPl : showEn) as unknown as { hero: string }[];
@@ -43,45 +49,82 @@ const items = services.slice(0, 3).map((sv, i) => ({ title: sv.t, meta: sv.n, sr
   }
 </script>
 
-<div class="st" data-st-root>
+{light && <script is:inline>document.documentElement.classList.add('st-light');</script>}
+
+<div class:list={['st', light && 'st--light']} data-st-root>
   <div class="st-progress" aria-hidden="true"><i data-st-progress></i></div>
   <div class="st-grain" aria-hidden="true"></div>
 
-  <!-- 01 - OTWARCIE: lampa zapala się nad hasłem -->
-  <section class="st-lamp" data-st-lamp>
-    <div class="st-lamp__pin" data-st-lamp-pin>
-      <div class="st-lamp__stage" data-st-lamp-stage>
-        <img
-          class="st-lamp__photo"
-          data-st-lamp-photo
-          src={cover}
-          alt={t('arch.h3')}
-          fetchpriority="high"
-          decoding="async"
-        />
-        <div class="st-lamp__scrim" aria-hidden="true"></div>
-        <div class="st-lamp__light" aria-hidden="true">
-          <span class="st-lamp__bar"></span>
-        </div>
-        <div class="st-lamp__inner" data-st-lamp-inner>
-          <h1 class="st-lamp__title">{t('hero.h1')}</h1>
-          <div class="st-lamp__copy" data-st-lamp-copy>
-            <p>{t('hero.standfirst')}</p>
-            <div class="st-lamp__actions">
-              <Button href={workHref} variant="accent" size="lg">{t('hero.cta1')}</Button>
-              <Button href={pathFor('studio', lang)} variant="secondary" size="lg" onDark>
-                {t('hero.cta2')}
-              </Button>
+  <!-- 01 - OTWARCIE -->
+  {
+    light ? (
+      <section class="st-open" data-st-open>
+        <div class="st-open__track" data-st-open-track>
+          <div class="st-open__stage" data-st-open-stage>
+            <div class="st-open__side st-open__side--left" data-st-open-left>
+              <div class="st-open__frame"><img src={collage[0]} alt="" loading="eager" decoding="async" /></div>
+              <div class="st-open__frame st-open__frame--small"><img src={collage[1]} alt="" loading="eager" decoding="async" /></div>
+            </div>
+            <div class="st-open__main" data-st-open-main>
+              <img src={stock} alt="" fetchpriority="high" decoding="async" />
+              <div class="st-open__over" data-st-open-title>
+                <h1 class="st-open__title">{t('hero.h1')}</h1>
+                <div class="st-open__bar">
+                  <a class="st-open__down" href="#st-work" aria-label={t('hero.cta1')}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14" /><path d="M6 13l6 6 6-6" /></svg>
+                  </a>
+                  <p>{t('hero.standfirst')}</p>
+                  <a class="st-open__pill" href={workHref}>
+                    {t('hero.cta1')}
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="st-open__side st-open__side--right" data-st-open-right>
+              <div class="st-open__frame st-open__frame--small"><img src={collage[2]} alt="" loading="eager" decoding="async" /></div>
+              <div class="st-open__frame"><img src={collage[3]} alt="" loading="eager" decoding="async" /></div>
             </div>
           </div>
         </div>
-        <div class="st-hero__cue" data-st-lamp-cue aria-hidden="true"><span><i></i></span></div>
-      </div>
-    </div>
-  </section>
+      </section>
+    ) : (
+      <section class="st-lamp" data-st-lamp>
+        <div class="st-lamp__pin" data-st-lamp-pin>
+          <div class="st-lamp__stage" data-st-lamp-stage>
+            <img
+              class="st-lamp__photo"
+              data-st-lamp-photo
+              src={cover}
+              alt={t('arch.h3')}
+              fetchpriority="high"
+              decoding="async"
+            />
+            <div class="st-lamp__scrim" aria-hidden="true"></div>
+            <div class="st-lamp__light" aria-hidden="true">
+              <span class="st-lamp__bar"></span>
+            </div>
+            <div class="st-lamp__inner" data-st-lamp-inner>
+              <h1 class="st-lamp__title">{t('hero.h1')}</h1>
+              <div class="st-lamp__copy" data-st-lamp-copy>
+                <p>{t('hero.standfirst')}</p>
+                <div class="st-lamp__actions">
+                  <Button href={workHref} variant="accent" size="lg">{t('hero.cta1')}</Button>
+                  <Button href={pathFor('studio', lang)} variant="secondary" size="lg" onDark>
+                    {t('hero.cta2')}
+                  </Button>
+                </div>
+              </div>
+            </div>
+            <div class="st-hero__cue" data-st-lamp-cue aria-hidden="true"><span><i></i></span></div>
+          </div>
+        </div>
+      </section>
+    )
+  }
 
   <!-- 02 - PORTFOLIO: realizacje rozkładają się jak parawan -->
-  <section class="st-fold" data-st-fold aria-label={t('arch.h3')}>
+  <section class="st-fold" id="st-work" data-st-fold aria-label={t('arch.h3')}>
     <div class="st-fold__track" data-st-fold-track>
       <div class="st-fold__stage" data-st-fold-stage>
         <div class="st-fold__frame" data-st-fold-frame>
@@ -213,7 +256,7 @@ const items = services.slice(0, 3).map((sv, i) => ({ title: sv.t, meta: sv.n, sr
   .st-on .site > header {
     transition: transform 0.6s var(--st-ease, cubic-bezier(0.16, 1, 0.3, 1)), opacity 0.4s ease !important;
   }
-  .st-on:not(.st-scrolled) .site > header {
+  .st-on:not(.st-scrolled):not(.st-light) .site > header {
     transform: translateY(-100%) !important;
     opacity: 0;
     pointer-events: none;
@@ -707,6 +750,267 @@ const items = services.slice(0, 3).map((sv, i) => ({ title: sv.t, meta: sv.n, sr
     .st-end__line {
       letter-spacing: 0.3em;
       line-height: 2;
+    }
+  }
+
+  /* ================= JASNA WERSJA (prototyp 2) ================= */
+  .st--light {
+    --st-black: #f4f2ec;
+    --st-ink: #ebe8e0;
+    --st-white: #0a0a0a;
+    --st-body: #3d3b37;
+    --st-muted: #7e7e7a;
+    --st-grey: #8d8a84;
+  }
+  .st--light .st-end {
+    --st-black: #050505;
+    --st-ink: #0a0a0a;
+    --st-white: #ffffff;
+    --st-body: #c9c7c1;
+  }
+  .st--light .st-grain {
+    mix-blend-mode: multiply;
+    opacity: 0.05;
+  }
+  .st-light .site {
+    background: #f4f2ec !important;
+  }
+  .st-light .site > header {
+    background: rgba(244, 242, 236, 0.78) !important;
+    border-bottom-color: rgba(10, 10, 10, 0.08) !important;
+  }
+  .st-light .site > header img {
+    filter: none !important;
+  }
+  .st-light .site > header nav a {
+    color: #55534e !important;
+  }
+  .st-light .site > header .stlm-burger {
+    color: #0a0a0a !important;
+  }
+  .st-light .site > header .stlm-soc {
+    background: transparent !important;
+    border-color: rgba(10, 10, 10, 0.22) !important;
+  }
+  .st-light .site > header .stlm-soc-label {
+    color: #0a0a0a !important;
+  }
+
+  /* otwarcie: duża karta ze zdjęciem, która zwija się do kolażu (BYQ: hero-to-collage-01) */
+  .st-open {
+    --so-edge: 8px;
+    --so-side-w: min(100%, 74vh);
+    background: var(--st-black);
+  }
+  .st-on .st-open__track {
+    height: 250vh;
+  }
+  .st-open__stage {
+    box-sizing: border-box;
+    height: 100vh;
+    height: 100svh;
+    min-height: 560px;
+    padding: 80px var(--so-edge) var(--so-edge);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .st-open__side {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: var(--so-edge);
+  }
+  html:not(.st-on) .st-open__side {
+    display: none;
+  }
+  .st-open__side--left {
+    justify-content: flex-start;
+    align-items: flex-end;
+    padding-right: var(--so-edge);
+  }
+  .st-open__side--right {
+    justify-content: flex-end;
+    align-items: flex-start;
+    padding-left: var(--so-edge);
+  }
+  .st-open__frame {
+    flex: none;
+    width: var(--so-side-w);
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 20px;
+    will-change: transform, opacity;
+  }
+  .st-open__frame--small {
+    width: calc(var(--so-side-w) * 0.69);
+  }
+  .st-open__frame img,
+  .st-open__main > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .st-open__main {
+    position: relative;
+    flex: none;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #d9d5cb;
+  }
+  .st-open__over {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    background:
+      linear-gradient(to bottom, transparent 20%, rgba(7, 7, 8, 0.34) 50%, transparent 80%),
+      linear-gradient(to top, rgba(7, 7, 8, 0.5), transparent 32%);
+  }
+  .st-open__title {
+    margin: 0;
+    padding: 0 3vw;
+    text-align: center;
+    font-weight: 500;
+    font-size: clamp(46px, 9.4vw, 168px);
+    line-height: 1;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+  }
+  .st-open__bar {
+    position: absolute;
+    left: clamp(16px, 2.6vw, 40px);
+    right: clamp(16px, 2.6vw, 40px);
+    bottom: clamp(16px, 2.6vw, 36px);
+    display: flex;
+    align-items: center;
+    gap: clamp(16px, 3vw, 44px);
+  }
+  .st-open__bar p {
+    flex: 1;
+    margin: 0;
+    max-width: 62ch;
+    font-weight: 500;
+    font-size: clamp(15px, 1.35vw, 20px);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  .st-open__down,
+  .st-open__pill {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 52px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.22);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    color: #fff;
+    text-decoration: none;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+  .st-open__down {
+    width: 52px;
+  }
+  .st-open__pill {
+    gap: 28px;
+    padding: 0 24px;
+    font-weight: 500;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+  .st-open__down:hover,
+  .st-open__pill:hover {
+    background: var(--st-yellow);
+    color: #0a0a0a;
+  }
+
+  /* portfolio i kadr na jasnym tle */
+  .st--light .st-fold.is-live .st-fold__frame {
+    border-radius: 20px;
+  }
+  .st--light .st-fold__title {
+    color: #fff;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: -0.04em;
+  }
+  .st--light .st-fold__meta {
+    color: #fff;
+  }
+  .st--light .st-fold__index {
+    color: #0a0a0a;
+  }
+  .st--light .st-fold__link {
+    border-bottom-color: rgba(10, 10, 10, 0.3);
+  }
+  .st--light .st-fold__link:hover {
+    color: #0a0a0a;
+    border-color: #0a0a0a;
+  }
+  .st--light .st-kadr__bg {
+    filter: blur(22px) brightness(1.12) saturate(0.55);
+    opacity: 0.5;
+  }
+  .st--light .st-kadr__h2 {
+    color: #fff;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: -0.045em;
+  }
+  .st--light .st-kadr__body {
+    color: #3d3b37;
+  }
+  .st--light .st-kadr__corners i {
+    border-color: #0a0a0a;
+  }
+
+  @media (max-width: 767px) {
+    .st-open__stage {
+      flex-direction: column;
+    }
+    .st-open__side {
+      width: 100%;
+      min-height: 0;
+      flex-direction: row;
+      padding: 0;
+    }
+    .st-open__side--left {
+      justify-content: center;
+      align-items: flex-end;
+      padding-bottom: var(--so-edge);
+    }
+    .st-open__side--right {
+      justify-content: center;
+      align-items: flex-start;
+      padding-top: var(--so-edge);
+    }
+    .st-open__frame {
+      width: calc(59% - var(--so-edge) / 2);
+    }
+    .st-open__frame--small {
+      width: calc(41% - var(--so-edge) / 2);
+    }
+    .st-open__title {
+      white-space: normal;
+      font-size: clamp(44px, 15vw, 84px);
+    }
+    .st-open__bar {
+      flex-wrap: wrap;
+    }
+    .st-open__bar p {
+      flex-basis: 100%;
+      order: -1;
     }
   }
 </style>
