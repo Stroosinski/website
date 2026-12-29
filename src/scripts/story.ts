@@ -5,7 +5,7 @@
  * z Reacta na czysty TypeScript. Logika i wartości czasowe są przepisane
  * z implementacji wzorcowych - zmieniony jest tylko wygląd (kolory, krój, treść):
  *   lamp()     <- lamp-reveal-01 (zapłon w CSS, tutaj tylko wyzwolenie)
- *   lens()     <- lens-accordion-01
+ *   fold()     <- fold-reveal-01
  * Pozostałe (przewinięcie pod lampą, wyważony kadr, cichy finał, linia postępu) są własne.
  */
 import gsap from 'gsap';
@@ -71,61 +71,80 @@ function headerOnScroll() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 02 - portfolio: soczewka (BYQ: lens-accordion-01)                   */
+/* 02 - portfolio: parawan (BYQ: fold-reveal-01)                     */
 /* ------------------------------------------------------------------ */
-function lens(root: HTMLElement) {
-  const section = $('[data-st-lens]', root);
-  const track = $('[data-st-lens-track]', root);
-  const stage = $('[data-st-lens-stage]', root);
-  const rows = $$('[data-st-lens-row]', root);
-  const imgs = $$<HTMLImageElement>('[data-st-lens-img]', root);
-  const captions = $$('[data-st-lens-caption]', root);
-  const currentEl = $('[data-st-lens-current]', root);
-  if (!section || !track || !stage || rows.length < 3) return;
-
-  const RADIUS = 1.7;
-  const PEAK = 11;
-  const GAIN = 2.1;
-  const EASE_SPEED = 8.5;
-  const N = rows.length;
+function fold(root: HTMLElement) {
+  const section = $('[data-st-fold]', root);
+  const track = $('[data-st-fold-track]', root);
+  const stage = $('[data-st-fold-stage]', root);
+  const frame = $('[data-st-fold-frame]', root);
+  const strips = $$('[data-st-fold-strip]', root);
+  const imgs = $$<HTMLImageElement>('[data-st-fold-img]', root);
+  const captions = $$('[data-st-fold-caption]', root);
+  const currentEl = $('[data-st-fold-current]', root);
+  if (!section || !track || !stage || !frame || !strips.length) return;
 
   section.classList.add('is-live');
-  // zdjęcia w soczewce muszą być gotowe, zanim wjadą w kadr
   imgs.forEach((im) => (im.loading = 'eager'));
 
-  let minW = 0;
-  let maxW = 0;
-  let availH = 0;
-  let settled = false;
-
-  const measure = () => {
-    const vh = window.innerHeight / 100;
-    const vw = window.innerWidth / 100;
-    const gap = 1.2 * vh;
-    // szersze niż we wzorcu - realizacje to poziome kadry witryn
-    minW = Math.min(46 * vh, 46 * vw);
-    maxW = Math.min(132 * vh, 88 * vw);
-    availH = window.innerHeight - 72 - 14 * vh - gap * (N - 1);
-  };
-  measure();
-  window.addEventListener('resize', () => {
-    measure();
-    settled = false;
+  // mniej skrzydeł na wąskim ekranie, żeby każde było czytelne
+  const N = window.innerWidth < 700 ? 6 : 10;
+  const sets = strips.map((strip, k) => {
+    const panels: HTMLElement[] = [];
+    const shades: HTMLElement[] = [];
+    for (let i = 0; i < N; i++) {
+      const panel = document.createElement('div');
+      panel.className = 'st-fold__panel';
+      panel.style.backgroundImage = `url('${imgs[k].getAttribute('src')}')`;
+      const shade = document.createElement('div');
+      shade.className = 'st-fold__shade';
+      panel.appendChild(shade);
+      strip.appendChild(panel);
+      panels.push(panel);
+      shades.push(shade);
+    }
+    return { panels, shades };
   });
 
-  const falloff = (d: number) => {
-    const u = Math.max(0, 1 - d / RADIUS);
-    return u * u * (3 - 2 * u);
+  // wzorzec rozciąga zdjęcie na ramę; tu kadr jest przycinany jak object-fit: cover
+  const place = () => {
+    const W = frame.clientWidth;
+    const H = frame.clientHeight;
+    sets.forEach(({ panels }, k) => {
+      const im = imgs[k];
+      const r = im.naturalWidth && im.naturalHeight ? im.naturalWidth / im.naturalHeight : 16 / 9.3;
+      const bw = Math.max(W, H * r);
+      const bh = bw / r;
+      const ox = (bw - W) / 2;
+      const oy = (bh - H) / 2;
+      panels.forEach((p, i) => {
+        p.style.backgroundSize = `${bw}px ${bh}px`;
+        p.style.backgroundPosition = `${-(ox + (i * W) / N)}px ${-oy}px`;
+      });
+    });
   };
+  place();
+  imgs.forEach((im) => im.complete || im.addEventListener('load', place, { once: true }));
+  window.addEventListener('resize', place);
 
-  let target = 0;
-  let focal = 0;
-  let shown = -1;
+  const foldedY = (i: number) => (i % 2 ? -82 : 82);
+  sets.forEach(({ panels, shades }) => {
+    gsap.set(panels, {
+      rotationY: foldedY,
+      transformOrigin: (i: number) => (i % 2 ? 'right center' : 'left center'),
+      z: -40,
+    });
+    gsap.set(shades, { opacity: 1 });
+  });
+  gsap.set(captions, { autoAlpha: 0, y: 24 });
+  // złożone skrzydła kolejnych realizacji nie mogą zasłaniać tej na wierzchu
+  gsap.set(strips.slice(1), { autoAlpha: 0 });
 
+  let shown = 0;
   const setIndex = (n: number) => {
+    if (n === shown || !currentEl) return;
     const dir = n > shown ? 1 : -1;
     shown = n;
-    if (!currentEl) return;
     currentEl.textContent = String(n + 1).padStart(2, '0');
     gsap.fromTo(
       currentEl,
@@ -134,62 +153,38 @@ function lens(root: HTMLElement) {
     );
   };
 
-  const layout = () => {
-    const weights: [number, number][] = [];
-    let sum = 0;
-    for (let i = 0; i < N; i++) {
-      const v = falloff(Math.abs(i - focal));
-      const w = 1 + PEAK * Math.pow(v, GAIN);
-      weights.push([w, v]);
-      sum += w;
-    }
-    for (let i = 0; i < N; i++) {
-      const [w, v] = weights[i];
-      rows[i].style.height = (w / sum) * availH + 'px';
-      rows[i].style.width = minW + (maxW - minW) * Math.pow(v, 1.2) + 'px';
-      imgs[i].style.filter = `grayscale(${1 - v}) brightness(${0.45 + 0.55 * v})`;
-      const cap = Math.min(1, Math.max(0, (v - 0.72) / 0.28));
-      if (captions[i]) {
-        captions[i].style.opacity = String(cap);
-        captions[i].style.transform = `translateY(${(1 - cap) * 14}px)`;
-      }
-    }
-    const n = Math.max(0, Math.min(N - 1, Math.round(focal)));
-    if (n !== shown) setIndex(n);
-  };
-
-  ScrollTrigger.create({
-    trigger: track,
-    start: 'top top',
-    end: 'bottom bottom',
-    pin: stage,
-    anticipatePin: 1,
-    invalidateOnRefresh: true,
-    snap: {
-      snapTo: 1 / (N - 1),
-      duration: { min: 0.25, max: 0.6 },
-      delay: 0.08,
-      ease: 'power2.out',
-    },
-    onUpdate: (self) => {
-      target = self.progress * (N - 1);
+  const count = sets.length;
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: track,
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: true,
+      pin: stage,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+      onUpdate: (self) => setIndex(Math.min(count - 1, Math.floor(self.progress * count))),
     },
   });
 
-  gsap.ticker.add((_time: number, deltaMs: number) => {
-    const k = 1 - Math.exp((-EASE_SPEED * deltaMs) / 1000);
-    focal += (target - focal) * k;
-    if (Math.abs(target - focal) < 0.0004) {
-      focal = target;
-      if (settled) return;
-      settled = true;
+  sets.forEach(({ panels, shades }, k) => {
+    const at = k * 2.1;
+    // rozkładanie: wartości ruchu jak we wzorcu BYQ
+    if (k > 0) tl.set(strips[k], { autoAlpha: 1 }, at);
+    tl.to(panels, { rotationY: 0, z: 0, ease: 'power2.out', duration: 0.4, stagger: { each: 0.04, from: 'start' } }, at);
+    tl.to(shades, { opacity: 0, ease: 'power1.out', duration: 0.4, stagger: { each: 0.04, from: 'start' } }, at);
+    tl.to(captions[k], { autoAlpha: 1, y: 0, ease: 'power2.out', duration: 0.3 }, at + 0.45);
+    if (k < count - 1) {
+      // składanie przed następną realizacją: ten sam ruch wstecz
+      const out = at + 1.45;
+      tl.to(captions[k], { autoAlpha: 0, y: -16, ease: 'power1.in', duration: 0.2 }, out);
+      tl.to(panels, { rotationY: foldedY, z: -40, ease: 'power2.in', duration: 0.4, stagger: { each: 0.04, from: 'start' } }, out + 0.1);
+      tl.to(shades, { opacity: 1, ease: 'power1.in', duration: 0.4, stagger: { each: 0.04, from: 'start' } }, out + 0.1);
+      tl.set(strips[k], { autoAlpha: 0 }, at + 2.09);
     } else {
-      settled = false;
+      tl.to({}, { duration: 1 });
     }
-    layout();
   });
-
-  layout();
 }
 
 /* ------------------------------------------------------------------ */
@@ -316,7 +311,7 @@ async function init() {
   // kolejność ma znaczenie: sekcje przypinane muszą powstać od góry do dołu
   headerOnScroll();
   lamp(root);
-  lens(root);
+  fold(root);
   kadr(root);
   quietEnd(root);
   progress(root);
