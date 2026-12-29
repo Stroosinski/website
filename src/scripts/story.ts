@@ -27,17 +27,18 @@ function lamp(root: HTMLElement) {
   const stage = $('[data-st-lamp-stage]', root);
   const inner = $('[data-st-lamp-inner]', root);
   const copy = $('[data-st-lamp-copy]', root);
-  const light = $('[data-st-lamp-light]', root);
   const cue = $('[data-st-lamp-cue]', root);
   if (!pin || !stage || !inner) return;
 
   // zapłon: we wzorcu przy wejściu w kadr - tu sekcja jest pierwszym ekranem
   requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add('is-lit')));
-  if (cue) gsap.from(cue, { autoAlpha: 0, duration: 1.2, delay: 1.4, ease: 'power2.out' });
+  // po zapłonie przejście CSS zdjęcia schodzi z drogi przewijaniu
+  window.setTimeout(() => stage.classList.add('is-settled'), 3800);
+  if (cue) gsap.from(cue, { autoAlpha: 0, duration: 1.2, delay: 2.2, ease: 'power2.out' });
 
-  // przewinięcie: hasło unosi się, pod nim pojawia się pierwszy tekst
-  gsap.set(copy, { autoAlpha: 0, y: 26 });
-  const lift = () => -((copy?.offsetHeight ?? 0) + 40) / 2;
+  // przewinięcie: pod hasłem rozwija się pierwszy tekst, kadr lekko się przybliża
+  const photo = $('[data-st-lamp-photo]', root);
+  const scrim = $('.st-lamp__scrim', root);
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: {
@@ -49,10 +50,15 @@ function lamp(root: HTMLElement) {
       invalidateOnRefresh: true,
     },
   });
-  tl.to(inner, { y: lift, duration: 1, ease: 'power2.inOut' }, 0.1);
+  if (copy) {
+    gsap.set(copy, { autoAlpha: 0 });
+    tl.to(copy, { height: 'auto', marginTop: 32, duration: 0.8, ease: 'power2.inOut' }, 0.1);
+    tl.to(copy, { autoAlpha: 1, duration: 0.6, ease: 'power2.out' }, 0.45);
+  }
   if (cue) tl.to(cue, { opacity: 0, duration: 0.4 }, 0.1);
-  if (copy) tl.to(copy, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power2.out' }, 0.5);
-  if (light) tl.to(light, { opacity: 0.55, duration: 1 }, 0.1);
+  // zoom na opakowaniu sceny nie koliduje z przejściem CSS samego zdjęcia
+  if (photo) tl.fromTo(photo, { scale: 1 }, { scale: 1.07, duration: 1.6, immediateRender: false }, 0.1);
+  if (scrim) tl.fromTo(scrim, { opacity: 0.85 }, { opacity: 1, duration: 1 }, 0.1);
   tl.to({}, { duration: 0.5 }, 1.2);
 }
 

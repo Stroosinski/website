@@ -3,22 +3,21 @@
  * "W jednej pracowni" - osiem możliwości produkcyjnych.
  *
  * ODSTĘPSTWO OD ORYGINAŁU: w projekcie dane tych pozycji były przygotowane,
- * ale sekcji nie wyświetlano. Właściciel poprosił, by została, i o przebudowę
- * układu (2026-08-10). Poprzednia wersja była siatką ośmiu kafelków.
+ * ale sekcji nie wyświetlano. Właściciel poprosił, by została. Układ przeszedł
+ * trzy wersje: siatka kafelków, indeks warsztatowy (2026-08-10) i obecna
+ * (2026-12-29), zaakceptowana jako prototyp C.
  *
- * Kierunek: indeks warsztatowy, nie karty. Wytyczne marki mówią o „terse
- * fielded pairs" i treści ułożonej „jak rysunek warsztatowy", więc lista
- * z cienkimi liniami i wyraźną numeracją jest bliższa marce niż pudełka.
+ * Obecny układ pochodzi z sekcji BYQ Supply "Expanding Feature List With Hover"
+ * (onelife-value-features-3), ustawionej w stylu STOLMAR: ogromny nagłówek,
+ * szerokie wiersze z wyśrodkowanym tytułem, a po najechaniu zdjęcie z pracowni
+ * na cały wiersz (z szarości do koloru) i rozwinięty opis. Bez żółtego paska
+ * przelatującego przez tytuł - właściciel wprost go odrzucił.
  *
- * Interakcja NIE jest wymyślona od nowa - korzysta z zachowań zdefiniowanych
- * w design systemie (metoda _hg): [data-h-num] zmienia numer na żółty,
- * [data-h-txt] rozjaśnia tytuł i przesuwa go o 14 px. Dotąd nic ich nie używało.
- * Do tego żółty znacznik rozsuwany od lewej - powracający motyw marki.
- *
- * Opisy są zawsze w kodzie (nie chowamy ich pod hover), tylko przygaszone -
- * inaczej byłyby niewidoczne dla wyszukiwarek i czytników ekranu.
+ * Opisy są zawsze w kodzie strony (zwinięte, nie usunięte), więc widzą je
+ * wyszukiwarki i czytniki ekranu. Na dotyku wiersz otwiera się sam, gdy jest
+ * na środku ekranu.
  */
-import { useTranslations, type Locale } from '@/i18n';
+import { useTranslations, pathFor, type Locale } from '@/i18n';
 import en from '@/content/site.en.json';
 import pl from '@/content/site.pl.json';
 
@@ -27,42 +26,179 @@ interface Props {
 }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const site = lang === 'pl' ? pl : en;
 
 type Item = { n: string; t: string; d: string };
-const items = (lang === 'pl' ? pl : en).inhouse as Item[];
+const items = site.inhouse as Item[];
+const one = (site.stats as { k: string; v: string }[]).at(-1)!;
 const heading = t('studio.inhouse');
 const note = lang === 'pl' ? 'Wszystko pod jednym dachem' : 'Everything under one roof';
+
+// zdjęcia z pracowni dobrane do pozycji (kolejność jak w site.*.json)
+const photos = ['13', '22', '14', '27', '07', '30', '09', '19'];
+const tags =
+  lang === 'pl'
+    ? [
+        'koncept / wzornictwo / specyfikacje',
+        'prototyp / modelarnia / metoda',
+        'CNC / laser / spawanie / proszek',
+        'wielki format / odporny na UV / wodny',
+        'FDM / SLA / finalne wykończenie',
+        'lakier / wykończenia specjalne',
+        'papier mâché / tkanina / rzeźba',
+        'jeden sklep / globalna kampania',
+      ]
+    : [
+        'concept / industrial / specs',
+        'prototype / model shop / method',
+        'CNC / laser / welding / powder coat',
+        'large-format / UV-resistant / water-based',
+        'FDM / SLA / final finish',
+        'lacquer / varnish / special finishes',
+        'paper mâché / textile / sculpture',
+        'one store / global campaign',
+      ];
 ---
 
 <section class="ih">
   <div class="ih-inner">
-    <div class="ih-head">
-      <p class="ih-eyebrow">{note}</p>
-      <h2 class="ih-h">{heading}</h2>
-      <span aria-hidden="true" class="ih-rule"></span>
+    <p class="ih-eyebrow">{note}</p>
+    <div class="ih-top">
+      <div>
+        <h2 class="ih-h" data-ih-in>{heading}</h2>
+        <span aria-hidden="true" class="ih-rule"></span>
+      </div>
+      <p class="ih-lede">
+        {
+          lang === 'pl' ? (
+            <>
+              Osiem specjalizacji na jednej hali. Od pierwszego szkicu po gotową witrynę,{' '}
+              <b>bez łańcucha podwykonawców i przekazywania między firmami</b>, jeden zespół
+              odpowiada za efekt.
+            </>
+          ) : (
+            <>
+              Eight disciplines, one floor. From the first sketch to the finished shop window,{' '}
+              <b>no subcontractor chain and no handovers</b>, one team answerable for the result.
+            </>
+          )
+        }
+      </p>
     </div>
 
-    <ol class="ih-list">
+    <ol class="ih-list" data-ih-list>
       {
-        items.map((item) => (
-          <li class="ih-row" data-hgroup data-reveal>
-            <span aria-hidden="true" class="ih-marker" />
-            <span class="ih-n" data-h-num>
-              {item.n}
-            </span>
-            <h3 class="ih-t" data-h-txt data-c="#F4F2EC">
-              {item.t}
-            </h3>
-            <p class="ih-d">{item.d}</p>
+        items.map((item, i) => (
+          <li class="ih-card" data-ih-card data-ih-in tabindex="0" style={`transition-delay:${(i % 4) * 100}ms`}>
+            <div class="ih-bg" aria-hidden="true">
+              <img
+                src={`/assets/imgc/prod/prod-${photos[i]}.lg.webp`}
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div class="ih-row">
+              <span class="ih-n">{item.n}</span>
+              <div class="ih-mid">
+                <h3 class="ih-t">{item.t}</h3>
+                <span class="ih-tags">{tags[i]}</span>
+                <div class="ih-more">
+                  <div>
+                    <p>{item.d}</p>
+                  </div>
+                </div>
+              </div>
+              <span class="ih-go" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none">
+                  <path
+                    d="M4.17 10h11.66m0 0-5-5m5 5-5 5"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="square"></path>
+                </svg>
+              </span>
+            </div>
           </li>
         ))
       }
     </ol>
+
+    <div class="ih-foot">
+      <p><b>{one.k}</b>{one.v}</p>
+      <a class="ih-btn" href={pathFor('contact', lang)}>{t('nav.cta')} <span aria-hidden="true">→</span></a>
+    </div>
   </div>
 </section>
 
+<script>
+  const lists = document.querySelectorAll<HTMLElement>('[data-ih-list]');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // wejście nagłówka i wierszy
+  const ins = document.querySelectorAll<HTMLElement>('[data-ih-in]');
+  if (reduced || !('IntersectionObserver' in window)) {
+    ins.forEach((el) => el.classList.add('in'));
+  } else {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          const el = e.target as HTMLElement;
+          el.classList.add('in');
+          io.unobserve(el);
+          window.setTimeout(() => (el.style.transitionDelay = '0ms'), 900);
+        }),
+      { threshold: 0.1 }
+    );
+    ins.forEach((el) => io.observe(el));
+  }
+
+  lists.forEach((list) => {
+    const cards = Array.from(list.querySelectorAll<HTMLElement>('[data-ih-card]'));
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const set = (c: HTMLElement | null) => cards.forEach((x) => x.classList.toggle('on', x === c));
+
+    cards.forEach((c) => {
+      c.addEventListener('mouseenter', () => fine.matches && set(c));
+      c.addEventListener('mouseleave', () => fine.matches && set(null));
+      c.addEventListener('focus', () => set(c));
+      c.addEventListener('blur', () => fine.matches && set(null));
+    });
+
+    // dotyk: otwiera się wiersz najbliżej środka ekranu
+    const pick = () => {
+      if (fine.matches) return;
+      const mid = window.innerHeight / 2;
+      let best: HTMLElement | null = null;
+      let bd = window.innerHeight * 0.35;
+      cards.forEach((c) => {
+        const b = c.getBoundingClientRect();
+        const d = Math.abs((b.top + b.bottom) / 2 - mid);
+        if (d < bd) {
+          bd = d;
+          best = c;
+        }
+      });
+      set(best);
+    };
+    let raf = 0;
+    window.addEventListener(
+      'scroll',
+      () => {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(pick);
+      },
+      { passive: true }
+    );
+    pick();
+  });
+</script>
+
 <style>
   .ih {
+    --ih-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --ih-line: #222;
     border-top: 1px solid #161616;
     background: linear-gradient(to bottom, #0a0a0a, #0d0d0d);
   }
@@ -70,10 +206,6 @@ const note = lang === 'pl' ? 'Wszystko pod jednym dachem' : 'Everything under on
     max-width: 1360px;
     margin: 0 auto;
     padding: clamp(64px, 8vw, 110px) 40px clamp(56px, 7vw, 96px);
-  }
-
-  .ih-head {
-    margin-bottom: clamp(40px, 5vw, 64px);
   }
   .ih-eyebrow {
     margin: 0 0 18px;
@@ -83,117 +215,331 @@ const note = lang === 'pl' ? 'Wszystko pod jednym dachem' : 'Everything under on
     text-transform: uppercase;
     color: var(--signal-yellow, #efd32b);
   }
+  .ih-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+    gap: 24px 64px;
+    align-items: end;
+    margin-bottom: clamp(40px, 5vw, 64px);
+  }
   .ih-h {
-    margin: 0 0 24px;
+    margin: 0;
     font-weight: 900;
     text-transform: uppercase;
+    line-height: 0.9;
+    letter-spacing: -0.035em;
+    font-size: min(10.4vw, 168px);
     color: #fff;
-    font-size: clamp(34px, 5vw, 72px);
-    line-height: 0.98;
-    letter-spacing: -0.02em;
+    opacity: 0;
+    transform: translateY(32px);
+    transition:
+      opacity 0.7s ease-out,
+      transform 0.7s ease-out;
   }
-  /* krótki żółty znacznik - powracający motyw marki */
+  .ih-h.in {
+    opacity: 1;
+    transform: none;
+  }
   .ih-rule {
     display: block;
     width: 120px;
     height: 2px;
+    margin-top: 28px;
     background: var(--signal-yellow, #efd32b);
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 0.9s 0.3s var(--ih-ease);
+  }
+  .ih-h.in + .ih-rule {
+    transform: scaleX(1);
+  }
+  .ih-lede {
+    margin: 0;
+    max-width: 34ch;
+    font-weight: 300;
+    font-size: clamp(16px, 1.3vw, 18px);
+    line-height: 1.65;
+    color: #c9c7c1;
+  }
+  .ih-lede b {
+    font-weight: 700;
+    color: #f4f2ec;
   }
 
   .ih-list {
     list-style: none;
     margin: 0;
     padding: 0;
-    border-top: 1px solid #1f1f1f;
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid var(--ih-line);
   }
-
+  .ih-card {
+    position: relative;
+    border: 1px solid transparent;
+    border-top-color: var(--ih-line);
+    border-radius: 2px;
+    overflow: hidden;
+    outline: none;
+    opacity: 0;
+    transform: translateY(32px);
+    transition:
+      opacity 0.7s ease-out,
+      transform 0.7s ease-out,
+      border-color 0.42s var(--ih-ease);
+  }
+  .ih-card.in {
+    opacity: 1;
+    transform: none;
+  }
+  .ih-bg {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.6s var(--ih-ease);
+  }
+  .ih-bg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.06);
+    filter: grayscale(1) brightness(0.78);
+    transition:
+      transform 1.2s var(--ih-ease),
+      filter 0.8s var(--ih-ease);
+  }
+  .ih-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      rgba(10, 10, 10, 0.78),
+      rgba(10, 10, 10, 0.42) 50%,
+      rgba(10, 10, 10, 0.78)
+    );
+  }
   .ih-row {
     position: relative;
-    display: grid;
-    grid-template-columns: 72px minmax(0, 5fr) minmax(0, 7fr);
-    align-items: baseline;
-    gap: 0 clamp(20px, 3vw, 48px);
-    padding: clamp(22px, 2.4vw, 32px) 0 clamp(22px, 2.4vw, 32px) 20px;
-    border-bottom: 1px solid #1f1f1f;
-    transition: background-color 420ms cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 32px;
+    padding: clamp(36px, 4vw, 52px) 28px;
   }
-  .ih-row:hover {
-    background-color: rgba(255, 255, 255, 0.014);
-  }
-
-  /* znacznik rozsuwany od lewej przy najechaniu */
-  .ih-marker {
-    position: absolute;
-    left: 0;
-    top: 50%;
-    width: 2px;
-    height: 0;
-    background: var(--signal-yellow, #efd32b);
-    transform: translateY(-50%);
-    transition: height 420ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .ih-row:hover .ih-marker {
-    height: calc(100% - clamp(22px, 2.4vw, 32px));
-  }
-
   .ih-n {
+    flex: none;
+    width: 64px;
     font-weight: 900;
-    font-size: 12px;
+    font-size: 13px;
     letter-spacing: 0.18em;
     color: #3a3a3a;
-    transition: color 420ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition: color 0.42s var(--ih-ease);
+  }
+  .ih-mid {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
   }
   .ih-t {
     margin: 0;
-    font-weight: 700;
-    font-size: clamp(15px, 1.5vw, 19px);
+    font-weight: 900;
     text-transform: uppercase;
-    letter-spacing: 0.01em;
-    line-height: 1.25;
-    color: #f4f2ec;
-    /* przesunięcie i kolor ustawia skrypt zasłony (data-h-txt) */
+    font-size: clamp(28px, 3.9vw, 56px);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: #8d8a84;
     transition:
-      color 420ms cubic-bezier(0.16, 1, 0.3, 1),
-      transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+      color 0.42s var(--ih-ease),
+      letter-spacing 0.6s var(--ih-ease);
   }
-  .ih-d {
+  .ih-tags {
+    margin-top: 18px;
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: #7e7e7a;
+    transition: color 0.42s var(--ih-ease);
+  }
+  .ih-more {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.55s var(--ih-ease);
+  }
+  .ih-more > div {
+    overflow: hidden;
+  }
+  .ih-more p {
+    margin: 0;
+    padding-top: 14px;
+    max-width: 54ch;
+    font-weight: 300;
+    font-size: 15.5px;
+    line-height: 1.7;
+    color: #c9c7c1;
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 0.45s 0.1s,
+      transform 0.45s 0.1s var(--ih-ease);
+  }
+  .ih-go {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--ih-line);
+    border-radius: 2px;
+    color: #7e7e7a;
+    transition:
+      background 0.3s,
+      color 0.3s,
+      border-color 0.3s;
+  }
+  .ih-go svg {
+    width: 20px;
+    height: 20px;
+    transition: transform 0.42s var(--ih-ease);
+  }
+
+  .ih-card.on {
+    border-color: rgba(239, 211, 43, 0.55);
+  }
+  .ih-card.on .ih-bg {
+    opacity: 1;
+  }
+  .ih-card.on .ih-bg img {
+    transform: scale(1.01);
+    filter: none;
+  }
+  .ih-card.on .ih-n {
+    color: var(--signal-yellow, #efd32b);
+  }
+  .ih-card.on .ih-t {
+    color: #fff;
+    letter-spacing: -0.005em;
+  }
+  .ih-card.on .ih-tags {
+    color: #f4f2ec;
+  }
+  .ih-card.on .ih-more {
+    grid-template-rows: 1fr;
+  }
+  .ih-card.on .ih-more p {
+    opacity: 1;
+    transform: none;
+  }
+  .ih-card.on .ih-go {
+    background: var(--signal-yellow, #efd32b);
+    border-color: var(--signal-yellow, #efd32b);
+    color: #0a0a0a;
+  }
+  .ih-card.on .ih-go svg {
+    transform: rotate(-45deg);
+  }
+  .ih-card:focus-visible {
+    outline: 2px solid var(--signal-yellow, #efd32b);
+    outline-offset: 3px;
+  }
+
+  .ih-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px 32px;
+    margin-top: clamp(36px, 4vw, 56px);
+    padding-top: 24px;
+    border-top: 1px solid #1f1f1f;
+  }
+  .ih-foot p {
     margin: 0;
     font-weight: 300;
-    font-size: 14.5px;
-    line-height: 1.7;
-    color: #7e7e7a;
-    transition: color 420ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .ih-row:hover .ih-d {
     color: #c9c7c1;
+    font-size: 15px;
+  }
+  .ih-foot p b {
+    font-weight: 900;
+    color: #fff;
+    font-size: 22px;
+    margin-right: 8px;
+  }
+  .ih-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 22px;
+    border-radius: 2px;
+    background: var(--signal-yellow, #efd32b);
+    color: #0a0a0a;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background 0.3s;
+  }
+  .ih-btn:hover {
+    background: #d8bd10;
+  }
+  .ih-btn:focus-visible {
+    outline: 2px solid var(--signal-yellow, #efd32b);
+    outline-offset: 3px;
   }
 
   @media (max-width: 860px) {
     .ih-inner {
-      padding: 64px 24px 56px;
+      padding: 64px 20px 56px;
+    }
+    .ih-top {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ih-h {
+      font-size: clamp(44px, 13vw, 84px);
     }
     .ih-row {
-      grid-template-columns: 44px minmax(0, 1fr);
-      gap: 8px 16px;
-      padding-left: 16px;
+      padding: 32px 20px;
+      gap: 20px;
     }
-    /* opis pod tytułem, wyrównany do jego krawędzi */
-    .ih-d {
-      grid-column: 2;
-    }
-    .ih-t {
-      /* na dotyku nie ma hovera - przesunięcie tylko rozjeżdżałoby układ */
-      transform: none !important;
+    .ih-n {
+      width: auto;
     }
   }
-
+  @media (max-width: 560px) {
+    .ih-row {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 28px 18px;
+    }
+    .ih-mid {
+      align-items: flex-start;
+      text-align: left;
+    }
+    .ih-tags {
+      letter-spacing: 0.16em;
+    }
+    .ih-go {
+      display: none;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .ih-row,
-    .ih-marker,
-    .ih-n,
-    .ih-t,
-    .ih-d {
+    .ih *,
+    .ih *::after {
       transition: none !important;
+    }
+    .ih-h,
+    .ih-card {
+      opacity: 1;
+      transform: none;
+    }
+    .ih-rule {
+      transform: scaleX(1);
     }
   }
 </style>
