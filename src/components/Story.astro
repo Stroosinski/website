@@ -7,10 +7,9 @@
  *
  * Ruch pochodzi z biblioteki BYQ Supply (gems), przeniesiony z Reacta na czysty
  * TypeScript w src/scripts/story.ts:
- *   - text-mask-zoom-01       -> otwarcie: przelot przez literę w głąb kadru
- *   - scroll-blur-reveal-01   -> filozofia: słowa nabierają ostrości
- *   - stroke-fill-scroll-01   -> liczby: kontur wypełnia się treścią
- *   - horizontal-pin-scroll-01-> archiwum: szyna z trzema realizacjami
+ *   - text-mask-zoom-01 -> otwarcie: przelot przez literę w głąb kadru
+ *   - lens-accordion-01 -> portfolio: soczewka przesuwa się po realizacjach
+ * "Wyważony kadr" i cichy finał są własne.
  *
  * Bez JS i przy prefers-reduced-motion strona jest zwykłym, czytelnym układem
  * (klasa .st-on na <html> włącza tryb animowany).
@@ -25,41 +24,25 @@ interface Props {
 }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-const stats = (lang === 'pl' ? pl : en).stats as { k: string; v: string }[];
+const projects = (lang === 'pl' ? pl : en).projects as {
+  eyebrow: string;
+  title: string;
+  image: string;
+}[];
 const workHref = pathFor('work', lang);
 
 const HERO_PHOTO = '/assets/imgc/brand-exp.lg.webp';
+// hasło dzielone na dwa wiersze możliwie po równo
 const h1Words = t('hero.h1').split(' ');
-const h1Line1 = h1Words[0];
-const h1Line2 = h1Words.slice(1).join(' ');
+const cut = Math.ceil(h1Words.length / 2);
+const h1Line1 = h1Words.slice(0, cut).join(' ');
+const h1Line2 = h1Words.slice(cut).join(' ');
 
-const chapters = [
-  t('hero.index'),
-  `02 - ${t('phil.eyebrow')}`,
-  `03 - ${t('arch.eyebrow')}`,
-  `04 - ${t('nav.contact')}`,
-];
-
-const panels = [
-  {
-    title: t('bento.a.title'),
-    meta: t('bento.a.meta'),
-    src: '/assets/imgc/select-hero.lg.webp',
-    alt: t('alt.wearMedicine'),
-  },
-  {
-    title: t('bento.b.title'),
-    meta: t('bento.b.meta'),
-    src: '/assets/img/pos/popup-1.lg.webp',
-    alt: t('alt.popup'),
-  },
-  {
-    title: t('bento.c.title'),
-    meta: t('bento.c.meta'),
-    src: '/assets/imgc/house-store.lg.webp',
-    alt: t('alt.houseStore'),
-  },
-];
+const items = projects.map((p) => ({
+  title: p.title,
+  meta: p.eyebrow,
+  src: '/' + p.image.replace(/\.jpg$/, '.lg.webp'),
+}));
 ---
 
 <script is:inline>
@@ -69,15 +52,11 @@ const panels = [
 </script>
 
 <div class="st" data-st-root>
-  <!-- stały znacznik rozdziału + postęp całej opowieści -->
-  <div class="st-rail" aria-hidden="true" data-st-rail data-chapters={JSON.stringify(chapters)}>
-    <span class="st-rail__label" data-st-rail-label>{chapters[0]}</span>
-    <span class="st-rail__line"><i data-st-rail-fill></i></span>
-  </div>
+  <div class="st-progress" aria-hidden="true"><i data-st-progress></i></div>
   <div class="st-grain" aria-hidden="true"></div>
 
   <!-- 01 - OTWARCIE -->
-  <section class="st-hero" data-st-chapter="0">
+  <section class="st-hero">
     <div class="st-hero__pin" data-st-hero-pin>
       <div class="st-hero__stage" data-st-hero-stage>
         <img
@@ -117,7 +96,6 @@ const panels = [
           height="900"
         />
 
-        <div class="st-hero__eyebrow" data-st-hero-eyebrow>{t('hero.eyebrow')}</div>
         <h1 class="st-hero__h1">{t('hero.h1')}</h1>
 
         <div class="st-hero__copy" data-st-hero-copy>
@@ -135,129 +113,72 @@ const panels = [
     </div>
   </section>
 
-  <!-- 02 - FILOZOFIA -->
-  <section class="st-phil" data-st-chapter="1">
-    <div class="st-phil__grid">
-      <div class="st-phil__media">
-        <figure class="st-frame" data-st-frame>
+  <!-- 02 - PORTFOLIO: soczewka przesuwa się po realizacjach -->
+  <section class="st-lens" data-st-lens aria-label={t('arch.h3')}>
+    <div class="st-lens__track" data-st-lens-track>
+      <div class="st-lens__stage" data-st-lens-stage>
+        <div class="st-lens__column">
+          {
+            items.map((it) => (
+              <figure class="st-lens__row" data-st-lens-row>
+                <img data-st-lens-img src={it.src} alt={it.title} loading="lazy" decoding="async" />
+                <figcaption class="st-lens__caption" data-st-lens-caption>
+                  <span class="st-lens__title">{it.title}</span>
+                  <span class="st-lens__meta">{it.meta}</span>
+                </figcaption>
+              </figure>
+            ))
+          }
+        </div>
+        <div class="st-lens__index" aria-hidden="true">
+          <span data-st-lens-current>01</span>
+          <span class="st-lens__total">/ {String(items.length).padStart(2, '0')}</span>
+        </div>
+        <a class="st-lens__link" href={workHref}>{t('arch.link')}</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 - WYWAŻONY KADR -->
+  <section class="st-kadr" data-st-kadr>
+    <div class="st-kadr__pin" data-st-kadr-pin>
+      <div class="st-kadr__stage" data-st-kadr-stage>
+        <img
+          class="st-kadr__bg"
+          data-st-kadr-bg
+          src="/assets/imgc/measured-glimpse.lg.webp"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+        />
+        <div class="st-kadr__window" data-st-kadr-window>
           <img
-            data-st-frame-img
             src="/assets/imgc/measured-glimpse.lg.webp"
             alt={t('alt.measuredGlimpse')}
-            width="1067"
-            height="1600"
+            data-st-kadr-img
             loading="lazy"
             decoding="async"
           />
-          <span class="st-frame__shade" aria-hidden="true"></span>
-        </figure>
-        <span class="st-corners" data-st-corners aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-      </div>
-      <div class="st-phil__text">
-        <div class="st-eyebrow st-eyebrow--muted" data-st-rise>{t('phil.eyebrow')}</div>
-        <h2 class="st-h2" data-st-lines>{t('phil.h2')}</h2>
-        <p class="st-statement" data-st-blur>{t('phil.body')}</p>
+        </div>
+        <span class="st-kadr__corners" data-st-kadr-corners aria-hidden="true"
+          ><i></i><i></i><i></i><i></i></span
+        >
+        <h2 class="st-kadr__h2" data-st-kadr-h2>{t('phil.h2')}</h2>
+        <p class="st-kadr__body" data-st-kadr-body>{t('phil.body')}</p>
       </div>
     </div>
   </section>
 
-  <!-- 02 cd. - LICZBY -->
-  <section class="st-stats" data-st-chapter="1">
-    <div class="st-stats__pin" data-st-stats-pin>
-      <div class="st-stats__stage" data-st-stats-stage>
-        <div class="st-stats__statement" data-st-stats-statement>
-          {
-            stats.map((s, i) => (
-              <div class:list={['st-stat', { 'st-stat--one': i === stats.length - 1 }]}>
-                <div class="st-stat__row st-stat__row--outline" aria-hidden="true">
-                  <span class="st-stat__k">{s.k}</span>
-                  <i class="st-stat__rule" />
-                  <span class="st-stat__v">{s.v}</span>
-                </div>
-                <div class="st-stat__row st-stat__row--fill" data-st-fill>
-                  <span class="st-stat__k">{s.k}</span>
-                  <i class="st-stat__rule" />
-                  <span class="st-stat__v">{s.v}</span>
-                </div>
-              </div>
-            ))
-          }
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 03 - ARCHIWUM -->
-  <section class="st-arch" data-st-chapter="2">
-    <div class="st-arch__track" data-st-arch-track>
-      <div class="st-arch__stage" data-st-arch-stage>
-        <header class="st-arch__head">
-          <div>
-            <div class="st-eyebrow">{t('arch.eyebrow')}</div>
-            <h2 class="st-arch__h2">{t('arch.h3')}</h2>
-          </div>
-          <a class="st-arch__link" href={workHref}>{t('arch.link')}</a>
-        </header>
-
-        <div class="st-arch__rail" data-st-arch-rail>
-          {
-            panels.map((p, i) => (
-              <article class="st-panel" data-st-panel>
-                <div class="st-panel__copy" data-st-panel-copy>
-                  <span class="st-panel__num">{String(i + 1).padStart(2, '0')}</span>
-                  <h3 class="st-panel__title">
-                    <a href={workHref}>{p.title}</a>
-                  </h3>
-                  <div class="st-panel__meta">{p.meta}</div>
-                </div>
-                <figure class="st-panel__media">
-                  <img
-                    class="st-panel__img"
-                    data-st-panel-img
-                    src={p.src}
-                    alt={p.alt}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </figure>
-              </article>
-            ))
-          }
-        </div>
-
-        <div class="st-arch__index" aria-hidden="true">
-          <span class="st-arch__current" data-st-arch-current>01</span><span class="st-arch__total">
-            / {String(panels.length).padStart(2, '0')}</span
-          >
-        </div>
-        <div class="st-arch__bar" aria-hidden="true"><span data-st-arch-fill></span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 04 - FINAŁ -->
-  <section class="st-fin" data-st-chapter="3">
-    <div class="st-fin__pin" data-st-fin-pin>
-      <div class="st-fin__stage" data-st-fin-stage>
-        <div class="st-fin__glow" data-st-fin-glow aria-hidden="true"></div>
-        <div class="st-fin__words">
-          <span class="st-fin__w1" data-st-fin-w1>{t('cr.word1')}</span>
-          <span class="st-fin__w2" data-st-fin-w2>
-            <span class="st-fin__underline" data-st-fin-underline aria-hidden="true"></span>
-            <span class="st-fin__dim">{t('cr.word2')}</span>
-            <span class="st-fin__lit" data-st-fin-lit aria-hidden="true">{t('cr.word2')}</span>
-          </span>
-        </div>
-        <div class="st-fin__after" data-st-fin-after>
-          <p>
-            <span>{t('cr.sub1')}</span>
-            <em>{t('cr.subHero')}</em><span>{t('cr.sub2')}</span>
-            <em>{t('cr.subStage')}</em><span>{t('cr.sub3')}</span>
-            <em>{t('cr.subTogether')}</em><span>{t('cr.sub4')}</span>
-          </p>
-          <Button href={pathFor('contact', lang)} variant="accent" size="lg">{t('nav.cta')}</Button>
-        </div>
-      </div>
+  <!-- 04 - CICHY FINAŁ -->
+  <section class="st-end" data-st-end>
+    <p class="st-end__line">
+      <span>{t('cr.word1')}</span>
+      <span class="st-end__seen" data-st-end-seen>{t('cr.word2')}</span>
+    </p>
+    <span class="st-end__rule" data-st-end-rule aria-hidden="true"></span>
+    <div class="st-end__cta" data-st-end-cta>
+      <Button href={pathFor('contact', lang)} variant="accent" size="lg">{t('nav.cta')}</Button>
     </div>
   </section>
 </div>
@@ -286,47 +207,26 @@ const panels = [
     color: var(--st-muted);
   }
 
-  /* ---------- znacznik rozdziału ---------- */
-  .st-rail {
+  /* ---------- postęp całej strony ---------- */
+  .st-progress {
     position: fixed;
-    left: 40px;
-    bottom: 28px;
+    left: 0;
+    right: 0;
+    bottom: 0;
     z-index: 40;
+    height: 2px;
     display: none;
-    flex-direction: column;
-    gap: 10px;
     pointer-events: none;
-    mix-blend-mode: difference;
   }
-  .st-on .st-rail {
-    display: flex;
-  }
-  .st-rail__label {
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--st-yellow);
-    will-change: transform, opacity;
-  }
-  .st-rail__line {
+  .st-on .st-progress {
     display: block;
-    width: 64px;
-    height: 1px;
-    background: rgba(255, 255, 255, 0.22);
   }
-  .st-rail__line i {
+  .st-progress i {
     display: block;
     height: 100%;
     background: var(--st-yellow);
     transform: scaleX(0);
     transform-origin: left center;
-  }
-  .st-rail.is-hidden {
-    opacity: 0;
-  }
-  .st-rail {
-    transition: opacity 0.4s ease;
   }
   .st-grain {
     position: fixed;
@@ -409,19 +309,6 @@ const panels = [
     visibility: hidden;
     pointer-events: none;
   }
-  .st-hero__eyebrow {
-    position: absolute;
-    z-index: 4;
-    left: 0;
-    right: 0;
-    top: calc(72px + 5vh);
-    text-align: center;
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.34em;
-    text-transform: uppercase;
-    color: var(--st-yellow);
-  }
   .st-hero__h1 {
     position: relative;
     z-index: 4;
@@ -450,7 +337,7 @@ const panels = [
     z-index: 4;
     left: 40px;
     right: 40px;
-    bottom: 96px;
+    bottom: 9vh;
     max-width: 580px;
   }
   .st-hero__copy p {
@@ -490,217 +377,105 @@ const panels = [
     animation: stlm-cue 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
   }
 
-  /* ---------- 02 filozofia ---------- */
-  .st-phil {
+  /* ---------- 02 portfolio (soczewka) ---------- */
+  .st-lens {
+    background: var(--st-black);
+    color: var(--st-white);
+  }
+  .st-lens.is-live .st-lens__track {
+    height: 560vh;
+  }
+  .st-lens__stage {
     position: relative;
-    background: linear-gradient(to bottom, var(--st-black), #0d0d0d);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 12vh 0;
   }
-  .st-phil__grid {
-    max-width: 1360px;
-    margin: 0 auto;
-    padding: 0 40px;
-    display: grid;
-    grid-template-columns: 5fr 7fr;
-    gap: clamp(40px, 7vw, 120px);
-    align-items: start;
+  .st-lens.is-live .st-lens__stage {
+    height: 100vh;
+    padding: 72px 0 0;
+    box-sizing: border-box;
   }
-  .st-phil__media {
+  .st-lens__column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.2vh;
+  }
+  .st-lens__row {
     position: relative;
-    height: calc(100vh - 72px - 14vh);
-    margin: calc(72px + 7vh) 14px 7vh;
-  }
-  .st-frame {
-    position: absolute;
-    inset: 0;
+    flex: none;
     margin: 0;
     overflow: hidden;
     background: #111;
-    will-change: clip-path;
   }
-  .st-frame img {
+  .st-lens:not(.is-live) .st-lens__row {
+    width: min(110vh, 86vw);
+    aspect-ratio: 16 / 10;
+  }
+  .st-lens__row img {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    will-change: transform;
+    display: block;
   }
-  .st-frame__shade {
+  .st-lens__caption {
     position: absolute;
-    inset: 0;
-    background: linear-gradient(to top, rgba(5, 5, 5, 0.7) 0%, rgba(5, 5, 5, 0) 50%);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6vh 2.8vh 2.4vh;
+    background: linear-gradient(to top, rgba(5, 5, 5, 0.82), transparent);
   }
-  .st-corners {
-    position: absolute;
-    inset: -14px;
-    pointer-events: none;
+  .st-lens.is-live .st-lens__caption {
+    opacity: 0;
   }
-  .st-corners i {
-    position: absolute;
-    width: 22px;
-    height: 22px;
-    border: 0 solid var(--st-yellow);
-  }
-  .st-corners i:nth-child(1) { left: 0; top: 0; border-width: 1px 0 0 1px; }
-  .st-corners i:nth-child(2) { right: 0; top: 0; border-width: 1px 1px 0 0; }
-  .st-corners i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 1px 1px; }
-  .st-corners i:nth-child(4) { right: 0; bottom: 0; border-width: 0 1px 1px 0; }
-  .st-phil__text {
-    padding: 36vh 0 62vh;
-  }
-  .st-h2 {
-    margin: 26px 0 9vh;
+  .st-lens__title {
     font-weight: 900;
     text-transform: uppercase;
-    color: var(--st-white);
-    font-size: clamp(40px, 6.2vw, 104px);
-    line-height: 0.96;
+    font-size: clamp(18px, 4.2vh, 40px);
+    line-height: 1;
     letter-spacing: -0.02em;
   }
-  .st-line {
-    display: block;
-    overflow: hidden;
-    padding-bottom: 0.06em;
+  .st-lens__meta {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--st-yellow);
+    white-space: nowrap;
   }
-  .st-line > span {
-    display: block;
-    will-change: transform;
-  }
-  .st-statement {
-    margin: 0;
-    max-width: 21ch;
-    font-weight: 300;
-    font-size: clamp(1.6rem, 1rem + 2.1vw, 3rem);
-    line-height: 1.26;
-    letter-spacing: -0.01em;
-    color: var(--st-white);
-    will-change: transform;
-  }
-  .st-word {
-    display: inline-block;
-    will-change: opacity, filter, transform;
-  }
-
-  /* ---------- liczby ---------- */
-  .st-stats {
-    background: #0d0d0d;
-  }
-  .st-on .st-stats__pin {
-    height: 300vh;
-  }
-  .st-stats__stage {
-    display: flex;
-    align-items: center;
-    padding: 12vh 5vw;
-    overflow: hidden;
-  }
-  .st-on .st-stats__stage {
-    height: 100vh;
-    height: 100svh;
-    padding: 72px 5vw 0;
-  }
-  .st-stats__statement {
-    width: 100%;
-    max-width: 1360px;
-    margin: 0 auto;
-    will-change: transform;
-  }
-  .st-stat {
-    position: relative;
-    width: 100%;
-  }
-  .st-stat__row {
-    display: flex;
-    align-items: center;
-    gap: clamp(14px, 2.6vw, 44px);
-  }
-  .st-stat__rule {
-    flex: 1 1 auto;
-    height: 1px;
-    background: rgba(255, 255, 255, 0.5);
-  }
-  .st-stat__row--outline .st-stat__rule {
-    background: rgba(255, 255, 255, 0.12);
-  }
-  .st-stat__row--outline {
+  .st-lens__index {
+    display: none;
     position: absolute;
-    inset: 0;
-  }
-  .st-stat__row--fill {
-    position: relative;
-    will-change: clip-path;
-  }
-  .st-stat__k {
-    font-weight: 900;
-    font-size: min(17vw, 23vh);
-    line-height: 1.02;
-    letter-spacing: -0.03em;
-    color: var(--st-white);
+    top: 50%;
+    left: clamp(16px, 4vw, 64px);
+    transform: translateY(-50%);
+    align-items: baseline;
+    gap: 6px;
+    font-size: 12px;
+    letter-spacing: 0.14em;
     font-variant-numeric: tabular-nums;
-  }
-  .st-stat--one .st-stat__row--fill .st-stat__k {
     color: var(--st-yellow);
   }
-  .st-stat__v {
-    flex: 0 0 auto;
-    width: min(36vw, 30ch);
-    font-size: clamp(12px, 1.2vw, 19px);
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    line-height: 1.5;
-    text-transform: uppercase;
-    color: var(--st-body);
-  }
-  .st-stat__row--outline .st-stat__k {
-    color: rgba(255, 255, 255, 0.14);
-  }
-  .st-stat__row--outline .st-stat__v {
-    color: rgba(255, 255, 255, 0.14);
-  }
-  @supports (-webkit-text-stroke: 1px black) {
-    .st-stat__row--outline .st-stat__k {
-      color: transparent;
-      -webkit-text-stroke: 1px rgba(255, 255, 255, 0.36);
-    }
-  }
-
-  /* ---------- 03 archiwum ---------- */
-  .st-arch {
-    background: var(--st-black);
-    color: var(--st-white);
-  }
-  .st-on .st-arch__track {
-    position: relative;
-    height: 340vh;
-  }
-  .st-arch__stage {
-    position: relative;
-  }
-  .st-on .st-arch__stage {
-    height: 100vh;
-    height: 100svh;
-    overflow: hidden;
-  }
-  .st-arch__head {
-    position: absolute;
-    z-index: 3;
-    top: calc(72px + 4vh);
-    left: 8vw;
-    right: 8vw;
+  .st-lens.is-live .st-lens__index {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 24px;
   }
-  .st-arch__h2 {
-    margin: 14px 0 0;
-    font-weight: 900;
-    text-transform: uppercase;
-    font-size: clamp(22px, 2.2vw, 34px);
-    letter-spacing: -0.02em;
-    color: var(--st-white);
+  .st-lens__total {
+    color: rgba(255, 255, 255, 0.4);
   }
-  .st-arch__link {
+  .st-lens__link {
+    position: absolute;
+    right: clamp(16px, 4vw, 64px);
+    bottom: 4vh;
     font-size: 11px;
     font-weight: 500;
     letter-spacing: 0.18em;
@@ -709,267 +484,146 @@ const panels = [
     border-bottom: 1px solid #3a3a3a;
     padding: 0 0 6px;
     text-decoration: none;
-    white-space: nowrap;
     transition: color 0.3s ease, border-color 0.3s ease;
   }
-  .st-arch__link:hover {
+  .st-lens__link:hover {
     color: var(--st-yellow);
     border-color: var(--st-yellow);
   }
-  .st-arch__rail {
-    display: flex;
-    gap: 4vw;
-    height: 100%;
-    padding: calc(72px + 13vh) calc((100vw - 84vw) / 2) 9vh;
-    box-sizing: border-box;
-    will-change: transform;
-  }
-  .st-panel {
-    position: relative;
-    flex: 0 0 84vw;
-    height: 100%;
-    display: grid;
-    grid-template-columns: 1fr;
-    align-items: center;
-  }
-  .st-panel__media {
-    grid-area: 1 / 1;
-    justify-self: end;
-    width: 62%;
-    height: min(66vh, 92%);
-    margin: 0;
-    overflow: hidden;
-    background: #111;
-    border: 1px solid #222;
-  }
-  .st-panel__img {
-    display: block;
-    width: 112%;
-    max-width: none;
-    height: 100%;
-    object-fit: cover;
-    will-change: transform, filter;
-  }
-  .st-panel__copy {
-    grid-area: 1 / 1;
-    justify-self: start;
-    z-index: 2;
-    max-width: 58%;
-    will-change: transform, opacity;
-  }
-  .st-panel__num {
-    display: none;
-    font-size: 11px;
-    letter-spacing: 0.18em;
-    color: var(--st-muted);
-    margin-bottom: 14px;
-  }
-  .st-panel__title {
-    margin: 0;
-    font-weight: 900;
-    text-transform: uppercase;
-    font-size: clamp(2.2rem, 6.4vw, 6.4rem);
-    line-height: 0.96;
-    letter-spacing: -0.02em;
-    text-shadow: 0 2px 40px rgba(5, 5, 5, 0.6);
-    text-wrap: balance;
-  }
-  .st-panel__title a {
-    color: inherit;
-    text-decoration: none;
-  }
-  .st-panel__meta {
-    margin-top: 22px;
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--st-yellow);
-  }
-  .st-arch__index {
-    position: absolute;
-    right: 8vw;
-    bottom: 3.4vh;
-    z-index: 3;
-    font-size: 12px;
-    letter-spacing: 0.14em;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-    color: var(--st-white);
-  }
-  .st-arch__current {
-    display: inline-block;
-    width: 2.4ch;
-    will-change: transform, opacity;
-  }
-  .st-arch__total {
-    color: rgba(255, 255, 255, 0.45);
-  }
-  .st-arch__bar {
-    position: absolute;
-    inset: auto 0 0 0;
-    z-index: 3;
-    height: 2px;
-    background: rgba(255, 255, 255, 0.14);
-  }
-  .st-arch__bar span {
-    display: block;
-    height: 100%;
-    transform: scaleX(0);
-    transform-origin: left center;
-    will-change: transform;
-    background: var(--st-yellow);
-  }
-  /* układ statyczny (bez animacji): panele jeden pod drugim */
-  html:not(.st-on) .st-arch__head {
-    position: static;
-    padding: 12vh 8vw 0;
-  }
-  html:not(.st-on) .st-arch__rail {
-    flex-direction: column;
-    gap: 12vh;
-    height: auto;
-    padding: 10vh 8vw 12vh;
-  }
-  html:not(.st-on) .st-panel {
-    flex-basis: auto;
-    height: auto;
-  }
-  html:not(.st-on) .st-panel__media {
-    height: 64vh;
-  }
-  html:not(.st-on) .st-panel__img {
-    width: 100%;
-  }
-  html:not(.st-on) .st-panel__num {
-    display: block;
-  }
-  html:not(.st-on) .st-arch__index,
-  html:not(.st-on) .st-arch__bar {
-    display: none;
-  }
 
-  /* ---------- 04 finał ---------- */
-  .st-fin {
+  /* ---------- 03 wyważony kadr ---------- */
+  .st-kadr {
     background: var(--st-black);
-    border-top: 1px solid #161616;
   }
-  .st-on .st-fin__pin {
-    height: 260vh;
+  .st-on .st-kadr__pin {
+    height: 300vh;
   }
-  .st-fin__stage {
+  .st-kadr__stage {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 16vh 24px;
-    text-align: center;
-    overflow: hidden;
-  }
-  .st-on .st-fin__stage {
     height: 100vh;
     height: 100svh;
-    padding: 72px 24px 0;
+    min-height: 520px;
+    overflow: hidden;
   }
-  .st-fin__glow {
+  .st-kadr__bg,
+  .st-kadr__window img {
     position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 120vmax;
-    height: 120vmax;
-    transform: translate(-50%, -50%);
-    background: radial-gradient(circle, rgba(239, 211, 43, 0.1) 0%, rgba(239, 211, 43, 0.03) 28%, rgba(5, 5, 5, 0) 55%);
-    opacity: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .st-kadr__bg {
+    filter: blur(18px) brightness(0.4) grayscale(0.6);
+    transform: scale(1.12);
+    will-change: opacity;
+  }
+  .st-kadr__window {
+    position: absolute;
+    inset: 0;
+    --kx: 33%;
+    --ky: 15%;
+    clip-path: inset(var(--ky) var(--kx) var(--ky) var(--kx));
+    will-change: clip-path;
+  }
+  .st-kadr__window img {
+    will-change: transform;
+  }
+  .st-kadr__corners {
+    position: absolute;
+    left: calc(33% - 14px);
+    right: calc(33% - 14px);
+    top: calc(15% - 14px);
+    bottom: calc(15% - 14px);
     pointer-events: none;
   }
-  .st-fin__words {
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
-    column-gap: clamp(8px, 1.8vw, 28px);
-    font-weight: 900;
-    text-transform: uppercase;
-    font-size: clamp(30px, 7vw, 172px);
-    line-height: 1.1;
-    letter-spacing: -0.03em;
-    white-space: nowrap;
+  .st-kadr__corners i {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border: 0 solid var(--st-yellow);
   }
-  .st-fin__w1 {
-    color: var(--st-white);
-    display: inline-block;
-    will-change: transform, opacity;
-  }
-  .st-fin__w2 {
-    position: relative;
-    display: inline-block;
-  }
-  .st-fin__underline {
+  .st-kadr__corners i:nth-child(1) { left: 0; top: 0; border-width: 1px 0 0 1px; }
+  .st-kadr__corners i:nth-child(2) { right: 0; top: 0; border-width: 1px 1px 0 0; }
+  .st-kadr__corners i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 1px 1px; }
+  .st-kadr__corners i:nth-child(4) { right: 0; bottom: 0; border-width: 0 1px 1px 0; }
+  .st-kadr__h2 {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: calc(0.2em - 1.5px);
-    height: 1.5px;
-    background: var(--st-white);
-    transform-origin: left center;
-  }
-  .st-fin__dim {
-    color: var(--st-yellow);
-  }
-  .st-on .st-fin__dim {
-    color: rgba(255, 255, 255, 0.04);
-  }
-  .st-fin__lit {
-    display: none;
-  }
-  .st-on .st-fin__lit {
-    display: block;
-    position: absolute;
-    top: 0;
-    left: 0;
-    color: var(--st-yellow);
+    top: 50%;
+    transform: translateY(-50%);
+    margin: 0;
+    padding: 0 4vw;
+    text-align: center;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--st-white);
+    font-size: clamp(44px, 10.5vw, 190px);
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    mix-blend-mode: difference;
     pointer-events: none;
-    --mx: -30%;
-    --mr: 0.9em;
-    -webkit-mask-image: radial-gradient(circle var(--mr) at var(--mx) 50%, black, black 10%, transparent 100%);
-    mask-image: radial-gradient(circle var(--mr) at var(--mx) 50%, black, black 10%, transparent 100%);
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
   }
-  .st-fin__after {
+  .st-kadr__h2 .st-line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.06em;
+  }
+  .st-kadr__h2 .st-line > span {
+    display: block;
+    will-change: transform;
+  }
+  .st-kadr__body {
+    position: absolute;
+    left: 40px;
+    bottom: 7vh;
+    margin: 0;
+    max-width: 300px;
+    font-weight: 300;
+    font-size: 14px;
+    line-height: 1.75;
+    color: #9a988f;
+  }
+
+  /* ---------- 04 cichy finał ---------- */
+  .st-end {
     position: relative;
-    margin-top: 48px;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 44px;
-    will-change: transform, opacity;
+    padding: 30vh 24px 26vh;
+    background: var(--st-black);
+    text-align: center;
   }
-  .st-fin__after p {
+  .st-end__line {
     margin: 0;
-    max-width: 520px;
     font-weight: 300;
-    font-size: 16px;
-    line-height: 1.8;
-    color: #9a988f;
+    text-transform: uppercase;
+    font-size: clamp(15px, 1.5vw, 22px);
+    letter-spacing: 0.42em;
+    color: var(--st-body);
   }
-  .st-fin__after em {
-    font-style: normal;
+  .st-end__seen {
+    font-weight: 500;
     color: var(--st-yellow);
+    will-change: color, text-shadow;
+  }
+  .st-end__rule {
+    display: block;
+    width: 1px;
+    height: 72px;
+    background: linear-gradient(to bottom, var(--st-yellow), rgba(239, 211, 43, 0));
+    transform-origin: top center;
   }
 
   /* ---------- telefon ---------- */
   @media (max-width: 860px) {
-    .st-rail {
-      left: 24px;
-      bottom: 20px;
-    }
     .st-hero__copy {
       left: 24px;
       right: 24px;
-      bottom: 84px;
+      bottom: 72px;
     }
     .st-hero__copy p {
       font-size: 16px;
@@ -978,57 +632,44 @@ const panels = [
       right: 24px;
       bottom: 20px;
     }
-    .st-phil__grid {
-      grid-template-columns: 1fr;
-      padding: 0 24px;
-      gap: 0;
+    .st-lens__index {
+      top: auto;
+      bottom: 3.2vh;
+      left: 24px;
+      transform: none;
     }
-    .st-phil__media {
-      height: 68vh;
-      margin: 12vh 14px 0;
+    .st-lens__link {
+      right: 24px;
+      bottom: 3vh;
     }
-    .st-phil__text {
-      padding: 10vh 0 16vh;
-    }
-    .st-h2 {
-      margin-bottom: 6vh;
-    }
-    .st-stat__row {
+    .st-lens__caption {
       flex-direction: column;
-      align-items: flex-start;
-      gap: 2px;
+      gap: 8px;
+      padding: 5vh 16px 16px;
     }
-    .st-stat__rule {
-      display: none;
+    .st-kadr__window {
+      --kx: 14%;
+      --ky: 20%;
     }
-    .st-stat__v {
-      width: auto;
+    .st-kadr__corners {
+      left: calc(14% - 10px);
+      right: calc(14% - 10px);
+      top: calc(20% - 10px);
+      bottom: calc(20% - 10px);
     }
-    .st-stat__k {
-      font-size: min(26vw, 17vh);
+    .st-kadr__h2 {
+      font-size: clamp(44px, 15vw, 120px);
     }
-    .st-stat {
-      margin-bottom: 2.4vh;
-    }
-    .st-arch__head {
+    .st-kadr__body {
       left: 24px;
       right: 24px;
+      bottom: 4vh;
+      max-width: none;
+      font-size: 13px;
     }
-    .st-arch__index {
-      right: 24px;
-    }
-    .st-panel__media {
-      width: 82%;
-      height: min(52vh, 78%);
-    }
-    .st-panel__copy {
-      max-width: 86%;
-      align-self: end;
-      padding-bottom: 2vh;
-    }
-    .st-fin__words {
-      font-size: clamp(30px, 11.5vw, 80px);
-      flex-direction: column;
+    .st-end__line {
+      letter-spacing: 0.3em;
+      line-height: 2;
     }
   }
 </style>

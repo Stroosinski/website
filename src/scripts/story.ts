@@ -1,14 +1,12 @@
 /**
  * Ruch prototypu "opowieść przewijana" (src/components/Story.astro).
  *
- * Cztery efekty pochodzą z biblioteki BYQ Supply (gems) i są przeniesione
+ * Dwa efekty pochodzą z biblioteki BYQ Supply (gems) i są przeniesione
  * z Reacta na czysty TypeScript. Logika i wartości czasowe są przepisane
  * z implementacji wzorcowych - zmieniony jest tylko wygląd (kolory, krój, treść):
- *   heroDive()   <- text-mask-zoom-01
- *   blurReveal() <- scroll-blur-reveal-01
- *   statsFill()  <- stroke-fill-scroll-01
- *   archRail()   <- horizontal-pin-scroll-01
- * Pozostałe (kadr filozofii, finał z latarką, znacznik rozdziału) są własne.
+ *   heroDive() <- text-mask-zoom-01
+ *   lens()     <- lens-accordion-01
+ * Pozostałe (wyważony kadr, cichy finał, linia postępu) są własne.
  */
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -32,7 +30,6 @@ function heroDive(root: HTMLElement) {
   const porthole = $<HTMLImageElement>('[data-st-hero-porthole]', root);
   const caption = $('[data-st-hero-copy]', root);
   const scrim = $('[data-st-hero-scrim]', root);
-  const eyebrow = $('[data-st-hero-eyebrow]', root);
   const cue = $('[data-st-hero-cue]', root);
   const meter1 = $<SVGTextElement>('[data-st-meter="1"]', root);
   const meter2 = $<SVGTextElement>('[data-st-meter="2"]', root);
@@ -43,8 +40,12 @@ function heroDive(root: HTMLElement) {
 
   // Litera, przez którą wlatujemy: pierwsza z zamkniętym "okiem" w pierwszym wierszu.
   const word = (meter1.textContent ?? '').toUpperCase();
-  const closed = 'DOBPQR';
-  let APERTURE = [...word].findIndex((ch) => closed.includes(ch));
+  // okrągłe "oko" (O, D) daje najczystszy przelot, potem pozostałe zamknięte litery
+  let APERTURE = -1;
+  for (const ch of 'ODQBPR') {
+    APERTURE = word.indexOf(ch);
+    if (APERTURE >= 0) break;
+  }
   if (APERTURE < 0) APERTURE = 0;
   const glyph = word[APERTURE] ?? 'O';
 
@@ -246,7 +247,7 @@ function heroDive(root: HTMLElement) {
       { filter: 'brightness(0)' },
       { filter: 'brightness(1.15)', duration: 2.2, ease: 'power2.out', delay: 0.15 }
     );
-    gsap.from([eyebrow, cue], { autoAlpha: 0, duration: 1.2, delay: 0.9, ease: 'power2.out' });
+    if (cue) gsap.from(cue, { autoAlpha: 0, duration: 1.2, delay: 0.9, ease: 'power2.out' });
 
     gsap.set(caption, { autoAlpha: 0, y: 14 });
 
@@ -261,7 +262,7 @@ function heroDive(root: HTMLElement) {
     });
 
     tl.to({}, { duration: 0.8 }, 0);
-    if (eyebrow) tl.to([eyebrow, cue], { opacity: 0, duration: 0.7, ease: 'none' }, 0.3);
+    if (cue) tl.to(cue, { opacity: 0, duration: 0.7, ease: 'none' }, 0.3);
 
     const dive = { p: 0 };
     tl.to(
@@ -292,109 +293,152 @@ function heroDive(root: HTMLElement) {
 }
 
 /* ------------------------------------------------------------------ */
-/* 02 - filozofia                                                      */
+/* 02 - portfolio: soczewka (BYQ: lens-accordion-01)                   */
 /* ------------------------------------------------------------------ */
+function lens(root: HTMLElement) {
+  const section = $('[data-st-lens]', root);
+  const track = $('[data-st-lens-track]', root);
+  const stage = $('[data-st-lens-stage]', root);
+  const rows = $$('[data-st-lens-row]', root);
+  const imgs = $$<HTMLImageElement>('[data-st-lens-img]', root);
+  const captions = $$('[data-st-lens-caption]', root);
+  const currentEl = $('[data-st-lens-current]', root);
+  if (!section || !track || !stage || rows.length < 3) return;
 
-/** Słowa nabierają ostrości (BYQ: scroll-blur-reveal-01). */
-function blurReveal(text: HTMLElement) {
-  const wrapWords = (el: Node): HTMLSpanElement[] => {
-    const words: HTMLSpanElement[] = [];
-    Array.from(el.childNodes).forEach((node) => {
-      if (node.nodeType === Node.ELEMENT_NODE) {
-        words.push(...wrapWords(node));
-        return;
-      }
-      if (node.nodeType !== Node.TEXT_NODE) return;
-      const frag = document.createDocumentFragment();
-      (node.textContent ?? '').split(/(\s+)/).forEach((piece) => {
-        if (!piece) return;
-        if (/^\s+$/.test(piece)) {
-          frag.appendChild(document.createTextNode(' '));
-          return;
-        }
-        const span = document.createElement('span');
-        span.className = 'st-word';
-        span.textContent = piece;
-        frag.appendChild(span);
-        words.push(span);
-      });
-      el.replaceChild(frag, node);
-    });
-    return words;
+  const RADIUS = 1.7;
+  const PEAK = 11;
+  const GAIN = 2.1;
+  const EASE_SPEED = 8.5;
+  const N = rows.length;
+
+  section.classList.add('is-live');
+  // zdjęcia w soczewce muszą być gotowe, zanim wjadą w kadr
+  imgs.forEach((im) => (im.loading = 'eager'));
+
+  let minW = 0;
+  let maxW = 0;
+  let availH = 0;
+  let settled = false;
+
+  const measure = () => {
+    const vh = window.innerHeight / 100;
+    const vw = window.innerWidth / 100;
+    const gap = 1.2 * vh;
+    // szersze niż we wzorcu - realizacje to poziome kadry witryn
+    minW = Math.min(46 * vh, 46 * vw);
+    maxW = Math.min(132 * vh, 88 * vw);
+    availH = window.innerHeight - 72 - 9 * vh - gap * (N - 1);
+  };
+  measure();
+  window.addEventListener('resize', () => {
+    measure();
+    settled = false;
+  });
+
+  const falloff = (d: number) => {
+    const u = Math.max(0, 1 - d / RADIUS);
+    return u * u * (3 - 2 * u);
   };
 
-  // czytniki dostają pełne zdanie, nie pojedyncze słowa
-  text.setAttribute('aria-label', text.textContent?.trim() ?? '');
-  const words = wrapWords(text);
-  if (!words.length) return;
+  let target = 0;
+  let focal = 0;
+  let shown = -1;
 
-  gsap.set(words, { opacity: 0.12, filter: 'blur(10px)', y: '0.3em' });
-  gsap.set(text, { transformOrigin: '0% 50%', rotate: 2.5 });
+  const setIndex = (n: number) => {
+    const dir = n > shown ? 1 : -1;
+    shown = n;
+    if (!currentEl) return;
+    currentEl.textContent = String(n + 1).padStart(2, '0');
+    gsap.fromTo(
+      currentEl,
+      { yPercent: 70 * dir, autoAlpha: 0 },
+      { yPercent: 0, autoAlpha: 1, duration: 0.35, ease: 'power2.out', overwrite: 'auto' }
+    );
+  };
 
-  gsap.to(text, {
-    rotate: 0,
-    ease: 'none',
-    scrollTrigger: { trigger: text, start: 'top bottom', end: 'top 40%', scrub: 0.6 },
+  const layout = () => {
+    const weights: [number, number][] = [];
+    let sum = 0;
+    for (let i = 0; i < N; i++) {
+      const v = falloff(Math.abs(i - focal));
+      const w = 1 + PEAK * Math.pow(v, GAIN);
+      weights.push([w, v]);
+      sum += w;
+    }
+    for (let i = 0; i < N; i++) {
+      const [w, v] = weights[i];
+      rows[i].style.height = (w / sum) * availH + 'px';
+      rows[i].style.width = minW + (maxW - minW) * Math.pow(v, 1.2) + 'px';
+      imgs[i].style.filter = `grayscale(${1 - v}) brightness(${0.45 + 0.55 * v})`;
+      const cap = Math.min(1, Math.max(0, (v - 0.72) / 0.28));
+      if (captions[i]) {
+        captions[i].style.opacity = String(cap);
+        captions[i].style.transform = `translateY(${(1 - cap) * 14}px)`;
+      }
+    }
+    const n = Math.max(0, Math.min(N - 1, Math.round(focal)));
+    if (n !== shown) setIndex(n);
+  };
+
+  ScrollTrigger.create({
+    trigger: track,
+    start: 'top top',
+    end: 'bottom bottom',
+    pin: stage,
+    anticipatePin: 1,
+    invalidateOnRefresh: true,
+    snap: {
+      snapTo: 1 / (N - 1),
+      duration: { min: 0.25, max: 0.6 },
+      delay: 0.08,
+      ease: 'power2.out',
+    },
+    onUpdate: (self) => {
+      target = self.progress * (N - 1);
+    },
   });
 
-  gsap
-    .timeline({
-      scrollTrigger: { trigger: text, start: 'top 92%', end: 'bottom 85%', scrub: 0.6 },
-    })
-    .to(words, {
-      opacity: 1,
-      filter: 'blur(0px)',
-      y: 0,
-      duration: 1,
-      ease: 'power1.out',
-      stagger: 0.16,
-    });
+  gsap.ticker.add((_time: number, deltaMs: number) => {
+    const k = 1 - Math.exp((-EASE_SPEED * deltaMs) / 1000);
+    focal += (target - focal) * k;
+    if (Math.abs(target - focal) < 0.0004) {
+      focal = target;
+      if (settled) return;
+      settled = true;
+    } else {
+      settled = false;
+    }
+    layout();
+  });
+
+  layout();
 }
 
-/** Kadr otwiera się ze szczeliny, zdjęcie osiada z powiększenia (własne). */
-function philFrame(root: HTMLElement) {
-  const section = $('.st-phil', root);
-  const frame = $('[data-st-frame]', root);
-  const img = $('[data-st-frame-img]', root);
-  const corners = $('[data-st-corners]', root);
-  const h2 = $('[data-st-lines]', root);
-  const eyebrow = $('[data-st-rise]', root);
-  if (!section || !frame || !img) return;
+/* ------------------------------------------------------------------ */
+/* 03 - wyważony kadr: obraz zwęża się do jednego kadru (własne)       */
+/* ------------------------------------------------------------------ */
+function kadr(root: HTMLElement) {
+  const pin = $('[data-st-kadr-pin]', root);
+  const stage = $('[data-st-kadr-stage]', root);
+  const win = $('[data-st-kadr-window]', root);
+  const img = $('[data-st-kadr-img]', root);
+  const bg = $('[data-st-kadr-bg]', root);
+  const corners = $('[data-st-kadr-corners]', root);
+  const h2 = $('[data-st-kadr-h2]', root);
+  const body = $('[data-st-kadr-body]', root);
+  if (!pin || !stage || !win || !img) return;
 
-  gsap
-    .timeline({
-      defaults: { ease: 'none' },
-      scrollTrigger: { trigger: section, start: 'top 85%', end: 'top -25%', scrub: 0.8 },
-    })
-    .fromTo(frame, { clipPath: 'inset(18% 46% 18% 46%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1 }, 0)
-    .fromTo(img, { scale: 1.45 }, { scale: 1.06, duration: 1 }, 0)
-    .fromTo(corners, { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.3 }, 0.7);
+  const cs = getComputedStyle(win);
+  const kx = parseFloat(cs.getPropertyValue('--kx')) || 33;
+  const ky = parseFloat(cs.getPropertyValue('--ky')) || 15;
+  const frame = { x: 0, y: 0 };
+  const paint = () => {
+    win.style.setProperty('--kx', `${frame.x}%`);
+    win.style.setProperty('--ky', `${frame.y}%`);
+  };
+  paint();
 
-  // kadr zostaje w miejscu, tekst przewija się obok (tylko układ dwukolumnowy;
-  // position: sticky tu nie zadziała, bo .site ma overflow-x: hidden)
-  const media = $('.st-phil__media', root);
-  if (media) {
-    ScrollTrigger.matchMedia({
-      '(min-width: 861px)': () => {
-        ScrollTrigger.create({
-          trigger: section,
-          start: 'top top',
-          end: () => `+=${Math.max(0, section.offsetHeight - window.innerHeight)}`,
-          pin: media,
-          pinSpacing: false,
-          invalidateOnRefresh: true,
-        });
-      },
-    });
-  }
-
-  // powolny dryf zdjęcia przez cały rozdział
-  gsap.to(img, {
-    yPercent: -5,
-    ease: 'none',
-    scrollTrigger: { trigger: section, start: 'top top', end: 'bottom top', scrub: true },
-  });
-
+  let lines: HTMLElement[] = [];
   if (h2) {
     const txt = h2.textContent?.trim() ?? '';
     h2.setAttribute('aria-label', txt);
@@ -402,39 +446,11 @@ function philFrame(root: HTMLElement) {
       .split(/\s+/)
       .map((w) => `<span class="st-line" aria-hidden="true"><span>${w}</span></span>`)
       .join('');
-    gsap.from($$('.st-line > span', h2), {
-      yPercent: 110,
-      duration: 1.1,
-      ease: 'expo.out',
-      stagger: 0.12,
-      scrollTrigger: { trigger: h2, start: 'top 82%', toggleActions: 'play none none reverse' },
-    });
+    lines = $$('.st-line > span', h2);
+    gsap.set(lines, { yPercent: 110 });
   }
-  if (eyebrow) {
-    gsap.from(eyebrow, {
-      autoAlpha: 0,
-      y: 16,
-      duration: 0.8,
-      ease: 'power2.out',
-      scrollTrigger: { trigger: eyebrow, start: 'top 86%', toggleActions: 'play none none reverse' },
-    });
-  }
-}
-
-/* ------------------------------------------------------------------ */
-/* liczby - kontur wypełnia się treścią (BYQ: stroke-fill-scroll-01)   */
-/* ------------------------------------------------------------------ */
-function statsFill(root: HTMLElement) {
-  const pin = $('[data-st-stats-pin]', root);
-  const stage = $('[data-st-stats-stage]', root);
-  const statement = $('[data-st-stats-statement]', root);
-  const fills = $$('[data-st-fill]', root);
-  if (!pin || !stage || !statement || !fills.length) return;
-
-  const closed = fills.map((_, i) => (i === 0 ? 40 : 100));
-  fills.forEach((el, i) => {
-    gsap.set(el, { clipPath: `inset(0% ${closed[i]}% 0% 0%)` });
-  });
+  gsap.set(corners, { opacity: 0, scale: 1.06 });
+  gsap.set(body, { autoAlpha: 0, y: 16 });
 
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
@@ -443,223 +459,74 @@ function statsFill(root: HTMLElement) {
       start: 'top top',
       end: 'bottom bottom',
       pin: stage,
-      scrub: 0.8,
+      scrub: 0.9,
     },
   });
 
-  let at = 0;
-  fills.forEach((el, i) => {
-    const dur = closed[i] / 100;
-    tl.to(el, { clipPath: 'inset(0% 0% 0% 0%)', duration: dur }, at);
-    at += dur * 0.85;
-  });
-  tl.to({}, { duration: 0.12 });
-
-  tl.fromTo(statement, { y: '2.5vh' }, { y: '-2.5vh', duration: tl.duration(), ease: 'none' }, 0);
-}
-
-/* ------------------------------------------------------------------ */
-/* 03 - archiwum na szynie (BYQ: horizontal-pin-scroll-01)             */
-/* ------------------------------------------------------------------ */
-function archRail(root: HTMLElement) {
-  const track = $('[data-st-arch-track]', root);
-  const stage = $('[data-st-arch-stage]', root);
-  const rail = $('[data-st-arch-rail]', root);
-  const panels = $$('[data-st-panel]', root);
-  const copies = $$('[data-st-panel-copy]', root);
-  const imgs = $$('[data-st-panel-img]', root);
-  const currentEl = $('[data-st-arch-current]', root);
-  const fill = $('[data-st-arch-fill]', root);
-  if (!track || !stage || !rail || panels.length < 2) return;
-
-  const step = () => panels[1].offsetLeft - panels[0].offsetLeft;
-
-  const DWELL_IN = 0.3;
-  const SLIDE = 1;
-  const DWELL = 0.35;
-  const SETTLE = 0.6;
-
-  gsap.set(copies.slice(1), { autoAlpha: 0, x: 90 });
-  // realizacje poza kadrem są "zakryte": bez koloru i przygaszone
-  const VEILED = 'grayscale(1) brightness(0.45)';
-  const SHOWN = 'grayscale(0) brightness(1)';
-  gsap.set(imgs, { filter: VEILED });
-  gsap.set(imgs[0], { filter: SHOWN });
-
-  let shown = 0;
-  const midTimes: number[] = [];
-  let snapPoints: number[] = [];
-
-  const setIndex = (n: number) => {
-    if (n === shown || !currentEl) return;
-    const dir = n > shown ? 1 : -1;
-    shown = n;
-    currentEl.textContent = String(n + 1).padStart(2, '0');
-    gsap.fromTo(
-      currentEl,
-      { yPercent: 60 * dir, autoAlpha: 0 },
-      { yPercent: 0, autoAlpha: 1, duration: 0.3, ease: 'power2.out', overwrite: 'auto' }
-    );
-  };
-
-  const tl = gsap.timeline({
-    scrollTrigger: {
-      trigger: track,
-      start: 'top top',
-      end: 'bottom bottom',
-      pin: stage,
-      scrub: 1,
-      snap: {
-        snapTo: (_value: number, self?: ScrollTrigger) => {
-          const p = self ? self.progress : _value;
-          const here = snapPoints.find((pt) => Math.abs(pt - p) < 1e-3);
-          if (here !== undefined) return here;
-          const next =
-            self && self.direction > 0
-              ? snapPoints.find((pt) => pt > p)
-              : [...snapPoints].reverse().find((pt) => pt < p);
-          return next ?? gsap.utils.snap(snapPoints, p);
-        },
-        duration: { min: 0.3, max: 0.7 },
-        delay: 0.06,
-        ease: 'power2.inOut',
-      },
-      anticipatePin: 1,
-      invalidateOnRefresh: true,
-    },
-    onUpdate: () => {
-      const t = tl.time();
-      let n = 0;
-      for (const m of midTimes) if (t >= m) n++;
-      setIndex(n);
-    },
-  });
-
-  let cursor = DWELL_IN;
-  const restTimes = [0];
-
-  for (let k = 0; k < panels.length - 1; k++) {
-    tl.to(rail, { x: () => -step() * (k + 1), duration: SLIDE, ease: 'power2.inOut' }, cursor);
-    tl.to(copies[k], { autoAlpha: 0, x: -70, duration: 0.45, ease: 'power1.in' }, cursor + 0.05);
-    tl.to(copies[k + 1], { autoAlpha: 1, x: 0, duration: 0.55, ease: 'power2.out' }, cursor + 0.45);
-    tl.to(imgs[k], { filter: VEILED, duration: 0.45, ease: 'none' }, cursor + 0.05);
-    tl.to(imgs[k + 1], { filter: SHOWN, duration: 0.55, ease: 'none' }, cursor + 0.45);
-    midTimes.push(cursor + SLIDE * 0.5);
-    restTimes.push(cursor + SLIDE);
-    cursor += SLIDE + (k < panels.length - 2 ? DWELL : 0);
+  tl.to({}, { duration: 0.25 }, 0);
+  // pełny obraz zwęża się do jednego, wyważonego kadru
+  tl.to(frame, { x: kx, y: ky, duration: 1.6, ease: 'power2.inOut', onUpdate: paint }, 0.25);
+  tl.fromTo(img, { scale: 1.18 }, { scale: 1, duration: 1.6, ease: 'power2.inOut' }, 0.25);
+  if (bg) tl.fromTo(bg, { opacity: 0.9 }, { opacity: 0.22, duration: 1.6 }, 0.25);
+  if (lines.length) {
+    tl.to(lines, { yPercent: 0, duration: 0.8, ease: 'power3.out', stagger: 0.14 }, 0.7);
   }
-
-  tl.to({}, { duration: SETTLE }, cursor);
-  restTimes.push(cursor + SETTLE);
-
-  const total = tl.totalDuration();
-  snapPoints = restTimes.map((t) => t / total);
-
-  tl.fromTo(imgs, { xPercent: -10.5 }, { xPercent: 0, duration: total, ease: 'none' }, 0);
-  if (fill) tl.fromTo(fill, { scaleX: 0 }, { scaleX: 1, duration: total, ease: 'none' }, 0);
+  tl.to(corners, { opacity: 1, scale: 1, duration: 0.4, ease: 'power2.out' }, 1.6);
+  tl.to(body, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 1.9);
+  tl.to({}, { duration: 0.6 }, 2.4);
 }
 
 /* ------------------------------------------------------------------ */
-/* 04 - finał: latarka prowadzona przewijaniem (własne)                */
+/* 04 - cichy finał (własne)                                           */
 /* ------------------------------------------------------------------ */
-function finale(root: HTMLElement) {
-  const pin = $('[data-st-fin-pin]', root);
-  const stage = $('[data-st-fin-stage]', root);
-  const w1 = $('[data-st-fin-w1]', root);
-  const lit = $('[data-st-fin-lit]', root);
-  const underline = $('[data-st-fin-underline]', root);
-  const after = $('[data-st-fin-after]', root);
-  const glow = $('[data-st-fin-glow]', root);
-  if (!pin || !stage || !lit || !after) return;
+function quietEnd(root: HTMLElement) {
+  const section = $('[data-st-end]', root);
+  const seen = $('[data-st-end-seen]', root);
+  const rule = $('[data-st-end-rule]', root);
+  const cta = $('[data-st-end-cta]', root);
+  if (!section || !seen) return;
 
-  const beam = { x: -30, r: 0.9 };
-  const paint = () => {
-    lit.style.setProperty('--mx', `${beam.x}%`);
-    lit.style.setProperty('--mr', `${beam.r}em`);
-  };
-  paint();
-
-  gsap.set(after, { autoAlpha: 0, y: 24 });
-  gsap.set(underline, { scaleX: 0 });
-
-  const tl = gsap.timeline({
-    defaults: { ease: 'none' },
-    scrollTrigger: {
-      trigger: pin,
-      start: 'top top',
-      end: 'bottom bottom',
-      pin: stage,
-      scrub: 0.8,
-    },
-  });
-
-  if (w1) tl.fromTo(w1, { opacity: 0.18 }, { opacity: 1, duration: 0.5 }, 0);
-  // snop światła przesuwa się po słowie...
-  tl.to(beam, { x: 118, duration: 1.5, ease: 'sine.inOut', onUpdate: paint }, 0.25);
-  // ...wraca na środek i rozlewa się na całość
-  tl.to(beam, { x: 50, duration: 0.6, ease: 'sine.inOut', onUpdate: paint }, 1.75);
-  tl.to(beam, { r: 6, duration: 0.8, ease: 'power2.in', onUpdate: paint }, 2.1);
-  tl.to(underline, { scaleX: 1, duration: 0.7, ease: 'power2.out' }, 2.3);
-  if (glow) tl.to(glow, { opacity: 1, duration: 0.9 }, 2.2);
-  tl.to(after, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power2.out' }, 3.0);
-  tl.to({}, { duration: 0.5 }, 3.7);
-}
-
-/* ------------------------------------------------------------------ */
-/* znacznik rozdziału + postęp                                         */
-/* ------------------------------------------------------------------ */
-function chapterRail(root: HTMLElement) {
-  const rail = $('[data-st-rail]', root);
-  const label = $('[data-st-rail-label]', root);
-  const fill = $('[data-st-rail-fill]', root);
-  if (!rail || !label) return;
-  const names: string[] = JSON.parse(rail.dataset.chapters ?? '[]');
-  let current = 0;
-
-  const show = (n: number) => {
-    if (n === current || !names[n]) return;
-    const dir = n > current ? 1 : -1;
-    current = n;
-    gsap.to(label, {
-      yPercent: -80 * dir,
-      autoAlpha: 0,
-      duration: 0.22,
-      ease: 'power1.in',
-      overwrite: true,
-      onComplete: () => {
-        label.textContent = names[n];
-        gsap.fromTo(
-          label,
-          { yPercent: 80 * dir, autoAlpha: 0 },
-          { yPercent: 0, autoAlpha: 1, duration: 0.4, ease: 'power2.out' }
-        );
-      },
-    });
-  };
-
-  $$('[data-st-chapter]', root).forEach((sec) => {
-    const n = Number(sec.dataset.stChapter);
-    ScrollTrigger.create({
-      trigger: sec,
-      start: 'top 55%',
-      end: 'bottom 55%',
-      onToggle: (self) => self.isActive && show(n),
-    });
-  });
-
-  if (fill) {
-    gsap.to(fill, {
-      scaleX: 1,
+  // słowo tli się, dopiero w środku ekranu łapie światło
+  gsap.fromTo(
+    seen,
+    { color: 'rgba(255,255,255,0.14)', textShadow: '0 0 0px rgba(239,211,43,0)' },
+    {
+      color: '#EFD32B',
+      textShadow: '0 0 28px rgba(239,211,43,0.55)',
       ease: 'none',
-      scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.4 },
+      scrollTrigger: { trigger: seen, start: 'top 78%', end: 'top 46%', scrub: 0.6 },
+    }
+  );
+  if (rule) {
+    gsap.fromTo(
+      rule,
+      { scaleY: 0 },
+      {
+        scaleY: 1,
+        ease: 'none',
+        scrollTrigger: { trigger: seen, start: 'top 60%', end: 'top 36%', scrub: 0.6 },
+      }
+    );
+  }
+  if (cta) {
+    gsap.from(cta, {
+      autoAlpha: 0,
+      y: 18,
+      duration: 0.9,
+      ease: 'power2.out',
+      scrollTrigger: { trigger: cta, start: 'top 88%', toggleActions: 'play none none reverse' },
     });
   }
-  // znacznik znika, gdy opowieść się kończy (stopka)
-  ScrollTrigger.create({
-    trigger: root,
-    start: 'top top',
-    end: 'bottom 85%',
-    onToggle: (self) => rail.classList.toggle('is-hidden', !self.isActive),
+}
+
+/** Cienka linia postępu całej strony. */
+function progress(root: HTMLElement) {
+  const fill = $('[data-st-progress]', root);
+  if (!fill) return;
+  gsap.to(fill, {
+    scaleX: 1,
+    ease: 'none',
+    scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.4 },
   });
 }
 
@@ -670,13 +537,10 @@ async function init() {
 
   // kolejność ma znaczenie: sekcje przypinane muszą powstać od góry do dołu
   await heroDive(root);
-  philFrame(root);
-  const statement = $('[data-st-blur]', root);
-  if (statement) blurReveal(statement);
-  statsFill(root);
-  archRail(root);
-  finale(root);
-  chapterRail(root);
+  lens(root);
+  kadr(root);
+  quietEnd(root);
+  progress(root);
 
   ScrollTrigger.refresh();
   window.addEventListener('load', () => ScrollTrigger.refresh());
