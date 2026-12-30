@@ -43,6 +43,10 @@ const photos = showcase.slice(0, 3).map((ch) => '/' + ch.hero.replace(/\.(jpe?g|
 // okładka: Reserved w galerii, wybór właściciela (2026-12-30), napis na ścianie usunięty
 const cover = '/assets/imgc/cover/galeria-bez-napisu.lg.webp';
 const items = services.slice(0, 3).map((sv, i) => ({ title: sv.t, meta: sv.n, src: photos[i] }));
+// hasło dzielone na początek i ostatnie słowo: po zwinięciu karty zostaje na zdjęciu samo ostatnie („seen")
+const h1Words = t('hero.h1').trim().split(/\s+/);
+const h1Last = h1Words.pop() ?? '';
+const h1Lead = h1Words.join(' ');
 ---
 
 <script is:inline>
@@ -77,7 +81,10 @@ const items = services.slice(0, 3).map((sv, i) => ({ title: sv.t, meta: sv.n, sr
                 data-st-open-photo
               />
               <div class="st-open__over" data-st-open-title>
-                <h1 class="st-open__title">{t('hero.h1')}</h1>
+                <h1 class="st-open__title">
+                  <span data-st-open-lead>{h1Lead}</span>{' '}
+                  <span class="st-open__last" data-st-open-last>{h1Last}</span>
+                </h1>
                 <div class="st-open__bar">
                   <a class="st-open__down" href="#st-work" aria-label={t('hero.cta1')}>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14" /><path d="M6 13l6 6 6-6" /></svg>
@@ -895,6 +902,14 @@ const items = services.slice(0, 3).map((sv, i) => ({ title: sv.t, meta: sv.n, sr
     line-height: 1;
     letter-spacing: -0.045em;
     white-space: nowrap;
+    position: relative;
+  }
+  .st-open__title span {
+    display: inline-block;
+    will-change: transform, opacity;
+  }
+  .st-open__last::first-letter {
+    text-transform: none;
   }
   .st-open__bar {
     position: absolute;
@@ -1044,8 +1059,12 @@ const items = services.slice(0, 3).map((sv, i) => ({ title: sv.t, meta: sv.n, sr
       width: calc(41% - var(--so-edge) / 2);
     }
     .st-open__title {
-      white-space: normal;
-      font-size: clamp(44px, 15vw, 84px);
+      /* jedna linia także na telefonie: ostatnie słowo musi trafić na środek zwiniętej karty */
+      padding: 0;
+      font-size: clamp(40px, 14.4vw, 84px);
+    }
+    html[lang='pl'] .st-open__title {
+      font-size: clamp(32px, 11.4vw, 84px);
     }
     .st-open__bar {
       flex-wrap: wrap;

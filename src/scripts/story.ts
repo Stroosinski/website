@@ -111,6 +111,17 @@ function open(root: HTMLElement) {
   header?.addEventListener('focusin', () => html.classList.add('st-hdr'));
   header?.addEventListener('focusout', () => html.classList.remove('st-hdr'));
 
+  // na zwiniętej karcie zostaje samo ostatnie słowo hasła, przesunięte na jej środek
+  const h1 = $('.st-open__title', title);
+  const lead = $('[data-st-open-lead]', title);
+  const last = $('[data-st-open-last]', title);
+  const bar = $('.st-open__bar', title);
+  const fading = [lead, bar].filter(Boolean) as HTMLElement[];
+  const lastX = () => (h1 && last ? h1.offsetWidth / 2 - (last.offsetLeft + last.offsetWidth / 2) : 0);
+  // dłuższe słowo (np. polskie „wrażenia") zmniejsza się, żeby zmieścić się na karcie
+  const lastScale = () => (last ? Math.min(1, (cardW() * 0.84) / last.offsetWidth) : 1);
+  const lastY = () => (h1 && last ? h1.offsetHeight / 2 - (last.offsetTop + last.offsetHeight / 2) : 0);
+
   gsap.set(left, { opacity: 0, xPercent: -20, scale: 0.7 });
   gsap.set(right, { opacity: 0, xPercent: 20, scale: 0.7 });
   const grow = { opacity: 1, xPercent: 0, scale: 1, duration: SIDE, stagger: 1 };
@@ -128,7 +139,8 @@ function open(root: HTMLElement) {
       },
     })
     .fromTo(main, { width: '100%', height: '100%' }, { width: cardW, height: cardH, duration: SHRINK, ease: 'sine.out' }, 0)
-    .to(title, { opacity: 0, duration: TITLE }, TITLE_AT)
+    .to(fading, { opacity: 0, duration: TITLE }, TITLE_AT)
+    .to(last, { x: lastX, y: lastY, scale: lastScale, duration: SHRINK, ease: 'sine.out' }, 0)
     .to(left, grow, SIDES_AT)
     .to(right, grow, SIDES_AT);
 }
