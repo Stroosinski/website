@@ -179,7 +179,7 @@ const h1Lead = h1Words.join(' ');
         <img
           class="st-kadr__bg"
           data-st-kadr-bg
-          src="/assets/imgc/measured-glimpse-v4.lg.webp"
+          src="/assets/imgc/measured-glimpse-v5.lg.webp"
           alt=""
           aria-hidden="true"
           loading="lazy"
@@ -188,7 +188,7 @@ const h1Lead = h1Words.join(' ');
         {light && <span class="st-kadr__polaroid" data-st-kadr-polaroid aria-hidden="true" />}
         <div class="st-kadr__window" data-st-kadr-window>
           <img
-            src="/assets/imgc/measured-glimpse-v4.lg.webp"
+            src="/assets/imgc/measured-glimpse-v5.lg.webp"
             alt={t('alt.measuredGlimpse')}
             data-st-kadr-img
             loading="lazy"
@@ -602,6 +602,8 @@ const h1Lead = h1Words.join(' ');
     height: 100svh;
     min-height: 520px;
     overflow: hidden;
+    /* kadr ląduje w 1/3 szerokości od lewej (życzenie właściciela 2026-12-30), na telefonie zostaje na środku */
+    --ksm: 16.7%;
   }
   .st-kadr__bg,
   .st-kadr__window img {
@@ -621,17 +623,19 @@ const h1Lead = h1Words.join(' ');
     inset: 0;
     --kx: 33%;
     --ky: 15%;
-    clip-path: inset(var(--ky) var(--kx) var(--ky) var(--kx));
+    --ks: 0%;
+    clip-path: inset(var(--ky) calc(var(--kx) + var(--ks)) var(--ky) calc(var(--kx) - var(--ks)));
+    transform-origin: calc(50% - var(--ksm)) 50%;
     will-change: clip-path;
   }
   .st-kadr__window img {
     will-change: transform;
-    object-position: 46% 50%;
+    object-position: 0% 63%;
   }
   .st-kadr__corners {
     position: absolute;
-    left: calc(33% - 14px);
-    right: calc(33% - 14px);
+    left: calc(33% - var(--ksm) - 14px);
+    right: calc(33% + var(--ksm) - 14px);
     top: calc(15% - 14px);
     bottom: calc(15% - 14px);
     pointer-events: none;
@@ -648,8 +652,8 @@ const h1Lead = h1Words.join(' ');
   .st-kadr__corners i:nth-child(4) { right: 0; bottom: 0; border-width: 0 1px 1px 0; }
   .st-kadr__h2 {
     position: absolute;
-    left: 0;
-    right: 0;
+    left: calc(-1 * var(--ksm));
+    right: var(--ksm);
     top: 50%;
     transform: translateY(-50%);
     margin: 0;
@@ -675,8 +679,8 @@ const h1Lead = h1Words.join(' ');
   }
   .st-kadr__body {
     position: absolute;
-    left: 40px;
-    bottom: 7vh;
+    left: calc(67% - var(--ksm) + 56px);
+    bottom: 15%;
     margin: 0;
     max-width: 300px;
     font-weight: 300;
@@ -691,8 +695,11 @@ const h1Lead = h1Words.join(' ');
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 44px;
-    padding: 30vh 24px 26vh;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 14vh 24px;
     background: var(--st-black);
     text-align: center;
   }
@@ -747,6 +754,9 @@ const h1Lead = h1Words.join(' ');
     }
     .st-fold__caption {
       padding: 10vh 18px 20px;
+    }
+    .st-kadr__stage {
+      --ksm: 0%;
     }
     .st-kadr__window {
       --kx: 14%;
@@ -1025,8 +1035,8 @@ const h1Lead = h1Words.join(' ');
   .st-kadr__polaroid {
     --pk: 16px;
     position: absolute;
-    left: calc(33% - var(--pk));
-    right: calc(33% - var(--pk));
+    left: calc(33% - var(--ksm) - var(--pk));
+    right: calc(33% + var(--ksm) - var(--pk));
     top: calc(15% - var(--pk));
     bottom: calc(15% - 5 * var(--pk));
     border-radius: 3px;

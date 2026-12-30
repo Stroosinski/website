@@ -291,9 +291,11 @@ function kadr(root: HTMLElement) {
   const cs = getComputedStyle(win);
   const kx = parseFloat(cs.getPropertyValue('--kx')) || 33;
   const ky = parseFloat(cs.getPropertyValue('--ky')) || 15;
+  const ksm = parseFloat(getComputedStyle(stage).getPropertyValue('--ksm')) || 0;
   const frame = { x: 0, y: 0 };
   const paint = () => {
     win.style.setProperty('--kx', `${frame.x}%`);
+    win.style.setProperty('--ks', `${kx ? (frame.x / kx) * ksm : 0}%`);
     win.style.setProperty('--ky', `${frame.y}%`);
   };
   paint();
@@ -387,6 +389,8 @@ function quietEnd(root: HTMLElement) {
       }
     );
   }
+  // finał zajmuje cały ekran i chwilę stoi, zanim wjedzie stopka
+  ScrollTrigger.create({ trigger: section, start: 'top top', end: '+=55%', pin: true });
   if (cta) {
     gsap.from(cta, {
       autoAlpha: 0,
