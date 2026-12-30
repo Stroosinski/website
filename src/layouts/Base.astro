@@ -10,6 +10,8 @@ import '@/styles/original.css';
 // Świadome odstępstwa od oryginału, zamówione przez właściciela - trzymane
 // osobno, żeby original.css pozostał wiernym odwzorowaniem projektu.
 import '@/styles/overrides.css';
+// Motyw jasny (prototyp) - działa tylko z klasą `st-light` na <html>.
+import '@/styles/theme-light.css';
 import Analytics from '@/components/Analytics.astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
 import { pathFor, type Locale, type RouteKey } from '@/i18n';
@@ -84,6 +86,32 @@ const preloadFonts = ['/fonts/Roboto-Black.woff2', '/fonts/Roboto-Regular.woff2'
     <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#0A0A0A" />
+
+    <!--
+      PROTOTYP motywu jasnego. Motyw włącza wejście na /prototyp-2/ albo adres
+      z ?theme=light, wyłącza /prototyp/ albo ?theme=dark; wybór trzyma
+      przeglądarka. Obecna strona główna nie ma jasnej wersji, więc tam motyw
+      się nie włącza, a linki do niej prowadzą w tym trybie na /prototyp-2/.
+      Skrypt jest w <head>, żeby klasa była ustawiona przed pierwszym rysowaniem.
+    -->
+    <script is:inline define:vars={{ themeHome: route === 'home' && !noindex }}>
+      (function () {
+        try {
+          var p = location.pathname;
+          var q = new URLSearchParams(location.search).get('theme');
+          if (/\/prototyp(e)?-2\//.test(p)) q = 'light';
+          else if (/\/prototyp(e)?\//.test(p)) q = 'dark';
+          if (q === 'light' || q === 'dark') localStorage.setItem('st-theme', q);
+          if (localStorage.getItem('st-theme') !== 'light' || themeHome) return;
+          document.documentElement.classList.add('st-light');
+          document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('a[href="/"], a[href="/en/"]').forEach(function (a) {
+              a.setAttribute('href', a.getAttribute('href') === '/' ? '/prototyp-2/' : '/en/prototype-2/');
+            });
+          });
+        } catch (e) {}
+      })();
+    </script>
 
     <slot name="head" />
   </head>

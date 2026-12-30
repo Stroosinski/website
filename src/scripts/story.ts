@@ -96,25 +96,6 @@ function open(root: HTMLElement) {
   };
   const cardW = () => Math.min(box().w, (cardH() * 448) / 564);
 
-  // PROTOTYP: przełącznik zdjęć na otwarciu
-  const photo = $<HTMLImageElement>('[data-st-open-photo]', root);
-  const picks = $$<HTMLButtonElement>('[data-st-open-pick] button', root);
-  if (photo && picks.length) {
-    const mark = (n: string) => picks.forEach((b) => b.classList.toggle('is-on', b.dataset.hero === n));
-    mark(photo.dataset.hero || '1');
-    picks.forEach((b) =>
-      b.addEventListener('click', () => {
-        photo.src = b.dataset.src || photo.src;
-        photo.style.objectPosition = b.dataset.pos || '50% 50%';
-        main.classList.toggle('is-pale', b.dataset.pale === '1');
-        mark(b.dataset.hero || '1');
-        const url = new URL(location.href);
-        url.searchParams.set('hero', b.dataset.hero || '1');
-        history.replaceState(null, '', url);
-      })
-    );
-  }
-
   // menu wysuwa się, gdy myszka zbliży się do górnej krawędzi
   const html = document.documentElement;
   const header = document.querySelector<HTMLElement>('.site > header');

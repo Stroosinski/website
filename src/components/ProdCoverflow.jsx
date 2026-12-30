@@ -174,6 +174,7 @@ export default function ProdCoverflow({ prevLabel = 'Previous', nextLabel = 'Nex
               key={i}
               onClick={() => onCard(i)}
               aria-hidden={!visible}
+              className="pcf-card"
               style={{
                 position: 'absolute',
                 left: '50%',
@@ -210,6 +211,7 @@ export default function ProdCoverflow({ prevLabel = 'Previous', nextLabel = 'Nex
                 }}
               />
               <div
+                className="pcf-dim"
                 style={{
                   position: 'absolute',
                   inset: 0,
