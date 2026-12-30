@@ -185,6 +185,7 @@ const h1Lead = h1Words.join(' ');
           loading="lazy"
           decoding="async"
         />
+        {light && <span class="st-kadr__polaroid" data-st-kadr-polaroid aria-hidden="true" />}
         <div class="st-kadr__window" data-st-kadr-window>
           <img
             src="/assets/imgc/measured-glimpse.lg.webp"
@@ -1016,8 +1017,60 @@ const h1Lead = h1Words.join(' ');
   .st--light .st-kadr__body {
     color: #3d3b37;
   }
-  .st--light .st-kadr__corners i {
-    border-color: #0a0a0a;
+  /* jasna wersja: kadr zamienia się w odbitkę z polaroida (zamiast ramki z narożnikami) */
+  .st--light .st-kadr__corners {
+    display: none;
+  }
+  .st-kadr__polaroid {
+    --pk: 16px;
+    position: absolute;
+    left: calc(33% - var(--pk));
+    right: calc(33% - var(--pk));
+    top: calc(15% - var(--pk));
+    bottom: calc(15% - 5 * var(--pk));
+    border-radius: 3px;
+    background: #fdfcf8;
+    box-shadow:
+      0 1px 2px rgba(10, 10, 10, 0.12),
+      0 22px 60px rgba(10, 10, 10, 0.22);
+    transform-origin: 50% calc(35svh + var(--pk));
+    will-change: transform, opacity;
+  }
+  .st--light .st-kadr__window {
+    will-change: clip-path, transform;
+  }
+  /* lekka poświata i winieta jak na odbitce natychmiastowej */
+  .st--light .st-kadr__window::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 50% 45%, rgba(255, 236, 200, 0.22), rgba(60, 30, 10, 0.28) 100%),
+      linear-gradient(to bottom, rgba(255, 214, 170, 0.14), rgba(40, 60, 90, 0.12));
+    mix-blend-mode: soft-light;
+    opacity: var(--kf, 0);
+    pointer-events: none;
+  }
+  .st--light .st-kadr__h2 {
+    mix-blend-mode: normal;
+    text-shadow: 0 2px 30px rgba(10, 10, 10, 0.4);
+  }
+  @media (min-width: 768px) {
+    /* napis mieści się w zdjęciu na odbitce */
+    .st--light .st-kadr__h2 {
+      font-size: clamp(40px, 7.2vw, 132px);
+      line-height: 0.96;
+    }
+  }
+  @media (max-width: 767px) {
+    .st-kadr__polaroid {
+      --pk: 11px;
+      left: calc(14% - var(--pk));
+      right: calc(14% - var(--pk));
+      top: calc(20% - var(--pk));
+      bottom: calc(20% - 5 * var(--pk));
+      transform-origin: 50% calc(30svh + var(--pk));
+    }
   }
 
   /* jasne zdjęcie na otwarciu: ciemne napisy, bez przyciemnienia */

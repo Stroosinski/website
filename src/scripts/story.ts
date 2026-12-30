@@ -283,6 +283,7 @@ function kadr(root: HTMLElement) {
   const img = $('[data-st-kadr-img]', root);
   const bg = $('[data-st-kadr-bg]', root);
   const corners = $('[data-st-kadr-corners]', root);
+  const polaroid = $('[data-st-kadr-polaroid]', root);
   const h2 = $('[data-st-kadr-h2]', root);
   const body = $('[data-st-kadr-body]', root);
   if (!pin || !stage || !win || !img) return;
@@ -330,7 +331,22 @@ function kadr(root: HTMLElement) {
   if (lines.length) {
     tl.to(lines, { yPercent: 0, duration: 0.8, ease: 'power3.out', stagger: 0.14 }, 0.7);
   }
-  tl.to(corners, { opacity: 1, scale: 1, duration: 0.4, ease: 'power2.out' }, 1.6);
+  if (polaroid) {
+    // jasna wersja: kadr staje się odbitką z polaroida - biała ramka, ciepły filtr, lekki przechył
+    const TILT = -3;
+    gsap.set(polaroid, { opacity: 0, scale: 1.05, rotation: TILT });
+    tl.to(polaroid, { opacity: 1, scale: 1, duration: 0.45, ease: 'power2.out' }, 1.45);
+    tl.to([win, h2].filter(Boolean), { rotation: TILT, duration: 0.6, ease: 'power2.out' }, 1.3);
+    tl.fromTo(
+      img,
+      { filter: 'sepia(0) saturate(1) contrast(1) brightness(1)' },
+      { filter: 'sepia(0.32) saturate(1.3) contrast(0.9) brightness(1.08)', duration: 0.7, immediateRender: false },
+      1.3
+    );
+    tl.fromTo(win, { '--kf': 0 }, { '--kf': 1, duration: 0.7 }, 1.3);
+  } else {
+    tl.to(corners, { opacity: 1, scale: 1, duration: 0.4, ease: 'power2.out' }, 1.6);
+  }
   tl.to(body, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 1.9);
   tl.to({}, { duration: 0.6 }, 2.4);
 }
