@@ -117,6 +117,28 @@ const preloadFonts = ['/fonts/Roboto-Black.woff2', '/fonts/Roboto-Regular.woff2'
               var to = map[a.getAttribute('href')];
               if (to) a.setAttribute('href', to);
             });
+            // dodatkowa pozycja menu tylko w prototypie: „Jak działamy”
+            var onProcess = /\/prototyp(e)?-proces(s)?\//.test(p);
+            document.querySelectorAll('a[data-nav="studio"]').forEach(function (a) {
+              var en = a.getAttribute('href').indexOf('/en/') === 0;
+              var c = a.cloneNode(true);
+              c.setAttribute('data-nav', 'process');
+              c.setAttribute('href', en ? '/en/prototype-process/' : '/prototyp-proces/');
+              var sp = c.querySelector('span') || c;
+              sp.textContent = en ? 'How we work' : 'Jak działamy';
+              if (onProcess) {
+                var idle = a.parentNode.querySelector('a[data-nav="work"]');
+                if (idle && a.hasAttribute('aria-current')) {
+                  a.setAttribute('style', idle.getAttribute('style'));
+                  a.removeAttribute('aria-current');
+                }
+              } else if (c.hasAttribute('aria-current')) {
+                var idle2 = a.parentNode.querySelector('a[data-nav="work"]');
+                if (idle2) c.setAttribute('style', idle2.getAttribute('style'));
+                c.removeAttribute('aria-current');
+              }
+              a.parentNode.insertBefore(c, a.nextSibling);
+            });
           });
         } catch (e) {}
       })();
