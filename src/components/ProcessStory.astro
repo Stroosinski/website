@@ -1,6 +1,7 @@
 ---
 /**
- * PROTOTYP: strona „Jak działamy” - pięć etapów jako pozioma jazda przypięta do ekranu.
+ * PROTOTYP: strona „Jak działamy” - pięć etapów jako jazda przypięta do ekranu, z góry na dół
+ * (kierunek zmieniony z poziomego na życzenie właściciela 2026-12-30).
  * Wzorzec ruchu: BYQ Supply, gem horizontal-pin-scroll-01 (czasy i krzywe bez zmian,
  * skrypt w src/scripts/processride.ts). Na telefonie i przy ograniczonym ruchu etapy
  * układają się jeden pod drugim, bez przypinania.
@@ -334,7 +335,7 @@ const total = String(copy.steps.length).padStart(2, '0');
     display: none;
   }
 
-  /* ---------- etapy: jazda pozioma (włącza ją skrypt klasą is-ride) ---------- */
+  /* ---------- etapy: jazda pionowa (włącza ją skrypt klasą is-ride) ---------- */
   .pj.is-ride .pj-track {
     position: relative;
     height: 540vh;
@@ -344,18 +345,20 @@ const total = String(copy.steps.length).padStart(2, '0');
     height: 100vh;
     overflow: hidden;
   }
+  .pj.is-ride .pj-stage {
+    --pj-h: calc((100vh - 72px) * 0.78);
+  }
   .pj.is-ride .pj-rail {
-    flex-direction: row;
-    gap: 4vw;
-    height: 100%;
+    flex-direction: column;
+    gap: 7vh;
     max-width: none;
     margin: 0;
-    padding: 72px calc((100vw - 84vw) / 2) 0;
+    padding: calc(72px + (100vh - 72px) * 0.11) calc((100vw - 84vw) / 2) 0;
     will-change: transform;
   }
   .pj.is-ride .pj-panel {
-    flex: 0 0 84vw;
-    height: 100%;
+    flex: 0 0 var(--pj-h);
+    height: var(--pj-h);
     display: grid;
     grid-template-columns: 1fr;
     align-items: center;
@@ -375,11 +378,11 @@ const total = String(copy.steps.length).padStart(2, '0');
     grid-area: 1 / 1;
     justify-self: end;
     width: 54%;
-    height: min(72vh, 86%);
+    height: 100%;
     aspect-ratio: auto;
   }
   .pj.is-ride .pj-img {
-    width: 112%;
+    height: 112%;
     will-change: transform;
   }
   .pj.is-ride .pj-index {
