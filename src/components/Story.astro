@@ -31,7 +31,8 @@ const light = theme === 'light';
 // jasna wersja: zdjęcie stockowe na otwarciu i cztery nasze realizacje w kolażu
 // zdjęcie na otwarciu jasnej wersji: paproć za szkłem ryflowanym (od właściciela, obrócona do poziomu)
 const heroLight = { src: '/assets/imgc/cover/hero-paproc.lg.webp', pos: '50% 50%' };
-const collage = ['vogue', 'london-ribbons', 'leaves', 'copper-cages'].map((f) => `/assets/imgc/${f}.lg.webp`);
+// prawa strona kolażu (wybór właściciela 2026-12-30): kadr z „Retail Spaces & Exhibitions" i witryna z miedzianym parawanem
+const collage = ['vogue', 'london-ribbons', 'retail-exhibition-hero', 'field-01-pos'].map((f) => `/assets/imgc/${f}.lg.webp`);
 const t = useTranslations(lang);
 const services = (lang === 'pl' ? pl : en).services as { n: string; t: string }[];
 const showcase = (lang === 'pl' ? showPl : showEn) as unknown as { hero: string }[];
