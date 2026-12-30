@@ -91,7 +91,8 @@ const preloadFonts = ['/fonts/Roboto-Black.woff2', '/fonts/Roboto-Regular.woff2'
       PROTOTYP motywu jasnego. Motyw włącza wejście na /prototyp-2/ albo adres
       z ?theme=light, wyłącza /prototyp/ albo ?theme=dark; wybór trzyma
       przeglądarka. Obecna strona główna nie ma jasnej wersji, więc tam motyw
-      się nie włącza, a linki do niej prowadzą w tym trybie na /prototyp-2/.
+      się nie włącza, a linki do niej prowadzą w tym trybie na /prototyp-2/
+      (tak samo Możliwości prowadzą na /prototyp-mozliwosci/).
       Skrypt jest w <head>, żeby klasa była ustawiona przed pierwszym rysowaniem.
     -->
     <script is:inline define:vars={{ themeHome: route === 'home' && !noindex }}>
@@ -105,8 +106,16 @@ const preloadFonts = ['/fonts/Roboto-Black.woff2', '/fonts/Roboto-Regular.woff2'
           if (localStorage.getItem('st-theme') !== 'light' || themeHome) return;
           document.documentElement.classList.add('st-light');
           document.addEventListener('DOMContentLoaded', function () {
-            document.querySelectorAll('a[href="/"], a[href="/en/"]').forEach(function (a) {
-              a.setAttribute('href', a.getAttribute('href') === '/' ? '/prototyp-2/' : '/en/prototype-2/');
+            // w prototypie menu prowadzi na nowe wersje stron (główna, Możliwości)
+            var map = {
+              '/': '/prototyp-2/',
+              '/en/': '/en/prototype-2/',
+              '/mozliwosci/': '/prototyp-mozliwosci/',
+              '/en/studio/': '/en/prototype-studio/',
+            };
+            document.querySelectorAll('a[href]').forEach(function (a) {
+              var to = map[a.getAttribute('href')];
+              if (to) a.setAttribute('href', to);
             });
           });
         } catch (e) {}
