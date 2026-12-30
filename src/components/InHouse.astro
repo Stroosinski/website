@@ -133,7 +133,6 @@ const tags =
     </ol>
 
     <div class="ih-foot">
-      <p><b>{one.k}</b>{one.v}</p>
       <a class="ih-btn" href={pathFor('contact', lang)}>{t('nav.cta')} <span aria-hidden="true">→</span></a>
     </div>
   </div>
@@ -336,7 +335,9 @@ const tags =
     gap: 32px;
     padding: clamp(36px, 4vw, 52px) 28px;
   }
+  /* numery technologii ukryte na życzenie właściciela (2026-12-31); element zostaje, żeby tytuł był wyśrodkowany */
   .ih-n {
+    visibility: hidden;
     flex: none;
     width: 64px;
     font-weight: 900;
@@ -460,7 +461,7 @@ const tags =
   .ih-foot {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
     gap: 16px 32px;
     margin-top: clamp(36px, 4vw, 56px);
@@ -526,6 +527,9 @@ const tags =
       flex-direction: column;
       align-items: flex-start;
       padding: 28px 18px;
+    }
+    .ih-n {
+      display: none;
     }
     .ih-mid {
       align-items: flex-start;

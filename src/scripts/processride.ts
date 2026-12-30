@@ -1,8 +1,9 @@
 /**
  * PROTOTYP „Jak działamy”: jazda przez pięć etapów, z góry na dół.
  * Kierunek zmieniony z poziomego na pionowy na życzenie właściciela (2026-12-30).
- * Wzorzec: BYQ Supply, gem horizontal-pin-scroll-01 - czasy, krzywe i przyciąganie
- * do etapów przeniesione bez zmian. Działa od 901 px szerokości i tylko wtedy,
+ * Wzorzec: BYQ Supply, gem horizontal-pin-scroll-01. Od 2026-12-31 czasy są żwawsze niż
+ * we wzorcu (właściciel: „bardziej hamuje niż płynie”): krótsze wygładzanie, krótsze
+ * postoje, łagodniejsza krzywa i szybsze przyciąganie do etapu. Działa od 901 px szerokości i tylko wtedy,
  * gdy użytkownik nie ogranicza ruchu; inaczej etapy zostają jeden pod drugim.
  */
 import gsap from 'gsap';
@@ -30,10 +31,10 @@ function init() {
 
     const step = () => panels[1].offsetTop - panels[0].offsetTop;
 
-    const DWELL_IN = 0.3;
+    const DWELL_IN = 0.15;
     const SLIDE = 1;
-    const DWELL = 0.35;
-    const SETTLE = 0.6;
+    const DWELL = 0.2;
+    const SETTLE = 0.35;
 
     gsap.set(copies.slice(1), { autoAlpha: 0, y: 90 });
 
@@ -59,7 +60,7 @@ function init() {
         start: 'top top',
         end: 'bottom bottom',
         pin: stage,
-        scrub: 1,
+        scrub: 0.3,
         snap: {
           snapTo: (_value: number, self?: ScrollTrigger) => {
             const p = self ? self.progress : _value;
@@ -71,9 +72,10 @@ function init() {
                 : [...snapPoints].reverse().find((pt) => pt < p);
             return next ?? gsap.utils.snap(snapPoints, p);
           },
-          duration: { min: 0.3, max: 0.7 },
-          delay: 0.06,
-          ease: 'power2.inOut',
+          duration: { min: 0.2, max: 0.45 },
+          delay: 0.12,
+          ease: 'power2.out',
+          inertia: false,
         },
         anticipatePin: 1,
         invalidateOnRefresh: true,
@@ -90,7 +92,7 @@ function init() {
     const restTimes = [0];
 
     for (let k = 0; k < panels.length - 1; k++) {
-      tl.to(rail, { y: () => -step() * (k + 1), duration: SLIDE, ease: 'power2.inOut' }, cursor);
+      tl.to(rail, { y: () => -step() * (k + 1), duration: SLIDE, ease: 'sine.inOut' }, cursor);
       tl.to(copies[k], { autoAlpha: 0, y: -70, duration: 0.45, ease: 'power1.in' }, cursor + 0.05);
       tl.to(copies[k + 1], { autoAlpha: 1, y: 0, duration: 0.55, ease: 'power2.out' }, cursor + 0.45);
       midTimes.push(cursor + SLIDE * 0.5);
