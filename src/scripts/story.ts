@@ -118,7 +118,8 @@ function open(root: HTMLElement) {
   const bar = $('.st-open__bar', title);
   const head = $('[data-st-open-head]', title);
   const tagline = $('[data-st-open-tagline]', title);
-  const fading = [lead, tagline, bar].filter(Boolean) as HTMLElement[];
+  const fleeing = [lead, tagline].filter(Boolean) as HTMLElement[];
+  const fading = [bar].filter(Boolean) as HTMLElement[];
   const lastX = () => (h1 && last ? h1.offsetWidth / 2 - (last.offsetLeft + last.offsetWidth / 2) : 0);
   // dłuższe słowo (np. polskie „wrażenia") zmniejsza się, żeby zmieścić się na karcie
   const lastScale = () => (last ? Math.min(1, (cardW() * 0.84) / last.offsetWidth) : 1);
@@ -142,6 +143,9 @@ function open(root: HTMLElement) {
       },
     })
     .fromTo(main, { width: '100%', height: '100%' }, { width: cardW, height: cardH, duration: SHRINK, ease: 'sine.out' }, 0)
+    // reszta hasła i podpis uciekają w lewo razem z obrazem, zanim ostatnie słowo zdąży na nie najechać
+    .to(fleeing, { x: () => -stage.clientWidth * 0.42, duration: 1.7 }, 0)
+    .to(fleeing, { opacity: 0, duration: 1.15, ease: 'power1.in' }, 0)
     .to(fading, { opacity: 0, duration: TITLE }, TITLE_AT)
     .to(last, { x: lastX, y: lastY, scale: lastScale, duration: SHRINK, ease: 'sine.out' }, 0)
     .to(left, grow, SIDES_AT)
