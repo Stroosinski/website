@@ -1,0 +1,358 @@
+---
+/**
+ * PROTOTYP (strona Możliwości z zaawansowanym przewijaniem).
+ * Trzy dziedziny na jednej przypiętej scenie: teksty zmieniają się po lewej,
+ * a kadr po prawej przeciera się między zdjęciami. Wzór ruchu: BYQ Supply
+ * "sticky-media-swap-01" (wartości czasowe przepisane w src/scripts/capstory.ts).
+ *
+ * Teksty i zdjęcia są te same co w Services.astro. Bez skryptu albo przy
+ * ograniczonym ruchu sekcja jest zwykłą listą trzech bloków ze zdjęciami.
+ */
+import { useTranslations, type Locale } from '@/i18n';
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const fields = [
+  {
+    n: '01',
+    title: t('cap.c1t'),
+    desc: t('cap.c1d'),
+    items: [t('cap.c1a'), t('cap.c1b'), t('cap.c1c'), t('cap.c1e')],
+    img: '/assets/imgc/field-01-pos.lg.webp',
+  },
+  {
+    n: '02',
+    title: t('cap.c2t'),
+    desc: t('cap.c2d'),
+    items: [t('cap.c2a'), t('cap.c2b'), t('cap.c2c'), t('cap.c2e')],
+    img: '/assets/imgc/retail-exhibitions.lg.webp',
+  },
+  {
+    n: '03',
+    title: t('cap.c3t'),
+    desc: t('cap.c3d'),
+    items: [t('cap.c3a'), t('cap.c3b'), t('cap.c3c'), t('cap.c3e')],
+    img: '/assets/imgc/events-hero.lg.webp',
+  },
+];
+---
+
+<section class="cp" data-cp-fields>
+  <div class="cp-pin" data-cp-pin>
+    <div class="cp-wrap">
+      <div class="cp-left">
+        <div class="cp-head">
+          <div
+            style="font-size: 11px; font-weight: 500; letter-spacing: 0.34em; text-transform: uppercase; color: var(--signal-yellow);"
+          >
+            {t('cap.eye')}
+          </div>
+          <div class="cp-steps" aria-hidden="true">
+            {
+              fields.map((f) => (
+                <button type="button" class="cp-step" data-cp-step tabindex="-1">
+                  <span class="cp-step__n">{f.n}</span>
+                  <span class="cp-step__bar">
+                    <i data-cp-bar />
+                  </span>
+                </button>
+              ))
+            }
+          </div>
+        </div>
+
+        <div class="cp-texts">
+          {
+            fields.map((f) => (
+              <article class="cp-text" data-cp-text>
+                <div class="cp-text__img">
+                  <img src={f.img} alt={f.title} loading="lazy" decoding="async" />
+                </div>
+                <div class="cp-label" data-cp-part>
+                  FIELD / {f.n}
+                </div>
+                <h3 class="cp-title" data-cp-part>
+                  {f.title}
+                </h3>
+                <p class="cp-desc" data-cp-part>
+                  {f.desc}
+                </p>
+                <ul class="cp-items">
+                  {f.items.map((item) => (
+                    <li data-cp-part>
+                      <span aria-hidden="true" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="cp-frame" data-cp-frame aria-hidden="true">
+        {fields.map((f, i) => <img data-cp-media src={f.img} alt="" loading={i ? 'lazy' : 'eager'} decoding="async" />)}
+        <span class="cp-frame__shade" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .cp {
+    --cp-ink: #fff;
+    --cp-body: #9a988f;
+    --cp-item: #c9c7c1;
+    --cp-line: #222;
+    --cp-dim: rgba(255, 255, 255, 0.28);
+    --cp-radius: 2px;
+    border-top: 1px solid #161616;
+    border-bottom: 1px solid #161616;
+  }
+  html.st-light .cp {
+    --cp-ink: #0a0a0a;
+    --cp-body: #3d3b37;
+    --cp-item: #3d3b37;
+    --cp-line: rgba(10, 10, 10, 0.12);
+    --cp-dim: rgba(10, 10, 10, 0.3);
+    --cp-radius: 20px;
+    border-color: rgba(10, 10, 10, 0.12);
+  }
+  .cp-wrap {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 52px 40px;
+    box-sizing: border-box;
+  }
+  .cp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .cp-steps {
+    display: none;
+    gap: 10px;
+  }
+  .cp-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--cp-dim);
+    cursor: pointer;
+    transition: color 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .cp-step.is-on {
+    color: var(--cp-ink);
+  }
+  .cp-step__bar {
+    position: relative;
+    display: block;
+    width: clamp(28px, 4vw, 56px);
+    height: 2px;
+    background: var(--cp-line);
+    overflow: hidden;
+  }
+  .cp-step__bar i {
+    position: absolute;
+    inset: 0;
+    background: var(--signal-yellow, #efd32b);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .cp-text {
+    padding: clamp(40px, 6vw, 72px) 0;
+  }
+  .cp-text + .cp-text {
+    border-top: 1px solid var(--cp-line);
+  }
+  .cp-text__img {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    max-width: 720px;
+    margin-bottom: 32px;
+    overflow: hidden;
+    border-radius: var(--cp-radius);
+  }
+  .cp-text__img img,
+  .cp-frame img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cp-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--signal-yellow, #efd32b);
+    margin-bottom: 24px;
+  }
+  html.st-light .cp-label {
+    color: #6b6963;
+  }
+  .cp-title {
+    margin: 0;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--cp-ink);
+    font-size: clamp(34px, 4vw, 62px);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+  }
+  html.st-light .cp-title {
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: -0.03em;
+  }
+  .cp-desc {
+    margin: 26px 0 0;
+    max-width: 520px;
+    font-weight: 300;
+    font-size: 17px;
+    line-height: 1.75;
+    color: var(--cp-body);
+  }
+  .cp-items {
+    list-style: none;
+    margin: 30px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .cp-items li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--cp-item);
+  }
+  .cp-items li span {
+    width: 16px;
+    height: 2px;
+    background: var(--signal-yellow, #efd32b);
+    flex-shrink: 0;
+  }
+  .cp-frame {
+    display: none;
+  }
+
+  /* --- scena przypięta: tylko gdy skrypt włączył animacje --- */
+  html.cp-on .cp-pin {
+    height: 100vh;
+    height: 100svh;
+    display: flex;
+    align-items: center;
+    padding-top: 72px;
+    box-sizing: border-box;
+  }
+  html.cp-on .cp-wrap {
+    width: 100%;
+    padding: 0 40px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 86px);
+    align-items: center;
+  }
+  html.cp-on .cp-steps {
+    display: flex;
+  }
+  html.cp-on .cp-texts {
+    display: grid;
+    margin-top: clamp(28px, 5vh, 56px);
+  }
+  html.cp-on .cp-text {
+    grid-area: 1 / 1;
+    padding: 0;
+    border: 0;
+    visibility: hidden;
+  }
+  html.cp-on .cp-text__img {
+    display: none;
+  }
+  html.cp-on .cp-frame {
+    display: block;
+    position: relative;
+    height: min(72vh, 760px);
+    overflow: hidden;
+    isolation: isolate;
+    border: 1px solid var(--cp-line);
+    border-radius: var(--cp-radius);
+    transform: translateZ(0);
+    will-change: clip-path;
+  }
+  .cp-frame img {
+    will-change: transform, clip-path, opacity;
+  }
+  .cp-frame__shade {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    box-shadow: inset 0 0 62px 12px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+  }
+  html.st-light .cp-frame__shade {
+    display: none;
+  }
+
+  @media (max-width: 860px) {
+    .cp-wrap {
+      padding: 40px 24px;
+    }
+    html.cp-on .cp-pin {
+      align-items: flex-start;
+      padding-top: 76px;
+    }
+    html.cp-on .cp-wrap {
+      padding: 0 24px;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+    html.cp-on .cp-frame {
+      order: -1;
+      height: 30vh;
+      height: 30svh;
+    }
+    html.cp-on .cp-texts {
+      margin-top: 16px;
+    }
+    html.cp-on .cp-label {
+      margin-bottom: 12px;
+    }
+    html.cp-on .cp-title {
+      font-size: clamp(24px, 7.4vw, 34px);
+    }
+    html.cp-on .cp-desc {
+      margin-top: 14px;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    html.cp-on .cp-items {
+      margin-top: 16px;
+      gap: 8px;
+    }
+  }
+  @media (max-width: 860px) and (max-height: 700px) {
+    html.cp-on .cp-frame {
+      height: 24svh;
+    }
+    html.cp-on .cp-items li:nth-child(n + 3) {
+      display: none;
+    }
+  }
+</style>

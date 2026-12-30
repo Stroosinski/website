@@ -23,8 +23,10 @@ import pl from '@/content/site.pl.json';
 
 interface Props {
   lang: Locale;
+  /** prototyp z przewijaniem: nagłówek z konturu w pełny, wiersze otwiera przewijanie */
+  scrolly?: boolean;
 }
-const { lang } = Astro.props;
+const { lang, scrolly = false } = Astro.props;
 const t = useTranslations(lang);
 const site = lang === 'pl' ? pl : en;
 
@@ -65,7 +67,22 @@ const tags =
     <p class="ih-eyebrow">{note}</p>
     <div class="ih-top">
       <div>
-        <h2 class="ih-h" data-ih-in>{heading}</h2>
+        {
+          scrolly ? (
+            <h2 class="ih-h ih-h--sf" data-ih-in data-ih-sf aria-label={heading}>
+              <span class="ih-sf-out" aria-hidden="true">
+                {heading}
+              </span>
+              <span class="ih-sf-fill" aria-hidden="true">
+                {heading}
+              </span>
+            </h2>
+          ) : (
+            <h2 class="ih-h" data-ih-in>
+              {heading}
+            </h2>
+          )
+        }
         <span aria-hidden="true" class="ih-rule"></span>
       </div>
       <p class="ih-lede">
@@ -86,7 +103,7 @@ const tags =
       </p>
     </div>
 
-    <ol class="ih-list" data-ih-list>
+    <ol class="ih-list" data-ih-list data-ih-scrolly={scrolly ? '' : undefined}>
       {
         items.map((item, i) => (
           <li class="ih-card" data-ih-card data-ih-in tabindex="0" style={`transition-delay:${(i % 4) * 100}ms`}>
@@ -159,16 +176,20 @@ const tags =
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
     const set = (c: HTMLElement | null) => cards.forEach((x) => x.classList.toggle('on', x === c));
 
+    // prototyp z przewijaniem: także na komputerze wiersz otwiera się na środku ekranu
+    const scrolly = list.hasAttribute('data-ih-scrolly');
+
     cards.forEach((c) => {
       c.addEventListener('mouseenter', () => fine.matches && set(c));
-      c.addEventListener('mouseleave', () => fine.matches && set(null));
+      if (scrolly) c.addEventListener('mousemove', () => fine.matches && !c.classList.contains('on') && set(c));
+      c.addEventListener('mouseleave', () => fine.matches && (scrolly ? pick() : set(null)));
       c.addEventListener('focus', () => set(c));
       c.addEventListener('blur', () => fine.matches && set(null));
     });
 
     // dotyk: otwiera się wiersz najbliżej środka ekranu
     const pick = () => {
-      if (fine.matches) return;
+      if (fine.matches && !scrolly) return;
       const mid = window.innerHeight / 2;
       let best: HTMLElement | null = null;
       let bd = window.innerHeight * 0.35;
@@ -239,6 +260,23 @@ const tags =
   .ih-h.in {
     opacity: 1;
     transform: none;
+  }
+  .ih-h--sf {
+    position: relative;
+  }
+  .ih-sf-out {
+    position: absolute;
+    inset: 0;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.36);
+  }
+  :global(html.st-light) .ih-sf-out {
+    -webkit-text-stroke-color: rgba(10, 10, 10, 0.34);
+  }
+  .ih-sf-fill {
+    display: block;
+    position: relative;
+    will-change: clip-path;
   }
   .ih-rule {
     display: block;

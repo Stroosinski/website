@@ -1,0 +1,48 @@
+---
+/**
+ * PROTOTYP: strona Możliwości z zaawansowanym przewijaniem (BYQ Supply).
+ * Te same teksty, zdjęcia i karuzela co na żywej stronie. Poza indeksem
+ * wyszukiwarek i poza mapą strony.
+ */
+import Page from '@/layouts/Page.astro';
+import StudioIntro from '@/components/StudioIntro.astro';
+import CapFields from '@/components/CapFields.astro';
+import InHouse from '@/components/InHouse.astro';
+import Production from '@/components/Production.astro';
+import DeckDownload from '@/components/DeckDownload.astro';
+---
+
+<Page lang="pl" route="studio" noindex>
+  <div data-screen-label="Studio" style="position: relative; isolation: isolate;">
+    <div
+      aria-hidden="true"
+      style="position: fixed; inset: 0; z-index: -1; opacity: 0.1; pointer-events: none;"
+    >
+      <dot-matrix
+        frequency="2"
+        speed="4"
+        cellsize="10"
+        gamma="5"
+        chars="X"
+        c0="#FFFFFF"
+        c1="#EFD32B"
+        c2="#000000"
+        style="width: 100%; height: 100%;"></dot-matrix>
+    </div>
+
+    <StudioIntro lang="pl" />
+    <CapFields lang="pl" />
+    <InHouse lang="pl" scrolly />
+    <Production lang="pl" />
+    <DeckDownload lang="pl" />
+  </div>
+</Page>
+
+<script src="/js/dot-matrix.js" is:inline defer></script>
+
+<script>
+  import '@/scripts/veil';
+  import '@/scripts/reveal';
+  import '@/scripts/typewriter';
+  import '@/scripts/capstory';
+</script>
