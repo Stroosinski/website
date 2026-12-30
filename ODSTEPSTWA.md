@@ -108,3 +108,5 @@ Bez tych zmian strona nie mogłaby być indeksowana - a to był główny powód 
 - **Kategoria marketingowa w banerze cookie jest nieużywana.** Oryginał ładował
   Meta Pixel, ta wersja nie. W polityce opisane zgodnie z prawdą jako nieaktywne.
   Do decyzji: dodać Pixel czy usunąć kategorię z banera.
+
+- 2026-12-30 (wieczór), prototyp: Możliwości mają niższy nagłówek (`StudioIntro` z opcją `compact`, tylko strony prototypu), który przechodzi od razu w „Fields of expertise” (pierwotny układ `Services`, bez sekcji procesu), a zmieniana fraza stoi krócej i szybciej znika (`data-tw-fast`). W „Under one roof” wiersze bez strzałek. „Jak działamy” jedzie pionowo. Na jasnej stronie głównej pasek menu jest stały i bez tła.

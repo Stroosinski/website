@@ -1103,16 +1103,15 @@ const h1Lead = h1Words.join(' ');
     background: #0a0a0a;
     color: #fff;
   }
-  /* menu w jasnej wersji: na komputerze wysuwa się dopiero po zbliżeniu myszki do góry */
+  /* menu w jasnej wersji: stały pasek bez tła (życzenie właściciela 2026-12-30; wcześniej wysuwał się po zbliżeniu myszki) */
+  .st-light .st-root-hdr,
+  html.st-light:has([data-st-root]) .site > header {
+    background: transparent !important;
+    border-bottom-color: transparent !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
   @media (hover: hover) and (pointer: fine) {
-    .st-on.st-light .site > header {
-      transform: translateY(-100%) !important;
-      opacity: 0;
-    }
-    .st-on.st-light.st-hdr .site > header {
-      transform: none !important;
-      opacity: 1;
-    }
     .st-on .st-open__stage {
       padding-top: var(--so-edge);
     }

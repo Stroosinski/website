@@ -9,13 +9,18 @@ import { useTranslations, type Locale } from '@/i18n';
 
 interface Props {
   lang: Locale;
+  /** prototyp: niższy nagłówek, który przechodzi od razu w opisy obszarów, i szybsza zmiana fraz */
+  compact?: boolean;
 }
-const { lang } = Astro.props;
+const { lang, compact = false } = Astro.props;
 const t = useTranslations(lang);
 ---
 
 <section
-  style="max-width: 1360px; margin: 0 auto; padding: 96px 40px 80px; min-height: calc(100vh - 72px); box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; position: relative;"
+  class={compact ? 'si-compact' : undefined}
+  style={compact
+    ? 'max-width: 1360px; margin: 0 auto; padding: 84px 40px 36px; min-height: clamp(380px, 56vh, 580px); box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; position: relative;'
+    : 'max-width: 1360px; margin: 0 auto; padding: 96px 40px 80px; min-height: calc(100vh - 72px); box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; position: relative;'}
 >
   <div
     style="font-size: 11px; font-weight: 500; letter-spacing: 0.34em; text-transform: uppercase; color: var(--signal-yellow); margin-bottom: 26px;"
@@ -25,6 +30,7 @@ const t = useTranslations(lang);
 
   <h1
     data-tw
+    data-tw-fast={compact ? '1' : undefined}
     style="margin: 0; font-weight: 900; text-transform: uppercase; font-size: clamp(44px, 6.4vw, 96px); line-height: 0.94; letter-spacing: -0.02em;"
   >
     <span
@@ -44,7 +50,8 @@ const t = useTranslations(lang);
     {t('studio.stand')}
   </p>
 
-  <div aria-hidden="true" data-hero-cue style="position: absolute; right: 40px; bottom: 28px; z-index: 2;">
+{!compact && (
+    <div aria-hidden="true" data-hero-cue style="position: absolute; right: 40px; bottom: 28px; z-index: 2;">
     <span
       style="display: block; width: 1px; height: 46px; background: #3A3A3A; position: relative; overflow: hidden;"
     >
@@ -53,4 +60,5 @@ const t = useTranslations(lang);
       ></span>
     </span>
   </div>
+  )}
 </section>
