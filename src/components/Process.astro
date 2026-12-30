@@ -1,0 +1,295 @@
+---
+/**
+ * PROTOTYP: infografika procesu realizacji zlecenia - pięć etapów z piktogramami.
+ * Badanie potrzeb -> projektowanie -> rozwój techniczny -> produkcja -> logistyka.
+ * Na komputerze oś pozioma, na telefonie pionowa. Bez efektów przewijania.
+ *
+ * Opisy etapów są robocze (napisane przy budowie prototypu, do oceny właściciela).
+ */
+import type { Locale } from '@/i18n';
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const pl = lang === 'pl';
+
+const copy = pl
+  ? {
+      eye: 'Proces realizacji',
+      h: 'Od potrzeby do montażu.',
+      lede: 'Pięć etapów, jeden zespół i jedna odpowiedzialność za efekt.',
+      steps: [
+        ['Badanie potrzeb', 'Zaczynamy od briefu: cele, lokalizacje, budżet i termin.'],
+        ['Projektowanie', 'Koncept i wzornictwo, aż po specyfikacje gotowe do produkcji.'],
+        ['Rozwój techniczny', 'Prototypy i modele. Materiał i metodę rozstrzygamy u siebie.'],
+        ['Produkcja', 'Drewno, metal, tworzywa, druk i wykończenie na jednej hali.'],
+        ['Logistyka', 'Pakowanie, transport i montaż, od jednego sklepu po globalną kampanię.'],
+      ],
+    }
+  : {
+      eye: 'How we deliver',
+      h: 'From brief to installation.',
+      lede: 'Five stages, one team and one point of responsibility for the result.',
+      steps: [
+        ['Needs analysis', 'We start with the brief: goals, locations, budget and deadline.'],
+        ['Design', 'Concept and industrial design, down to production-ready specifications.'],
+        ['Technical development', 'Prototypes and models. Material and method settled in-house.'],
+        ['Production', 'Wood, metal, plastics, print and finishing on one floor.'],
+        ['Logistics', 'Packing, transport and installation, from one store to a global rollout.'],
+      ],
+    };
+
+// piktogramy: siatka 48, linia 1.75, bez wypełnień
+const icons = [
+  // lupa nad kartką z briefem
+  '<rect x="8" y="6" width="22" height="30" rx="2"/><path d="M13 14h12M13 20h8"/><circle cx="30" cy="30" r="7"/><path d="m35.2 35.2 6.3 6.3"/>',
+  // ołówek i linia szkicu
+  '<path d="M31 8l9 9-20 20-11 2 2-11z"/><path d="M27 12l9 9"/><path d="M9 43h30"/>',
+  // sześcian - model / prototyp
+  '<path d="M24 5l16 9v20l-16 9-16-9V14z"/><path d="M8 14l16 9 16-9M24 23v20"/>',
+  // koło zębate - produkcja
+  '<circle cx="24" cy="24" r="6.5"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.6 10.6l4.2 4.2M33.2 33.2l4.2 4.2M37.4 10.6l-4.2 4.2M14.8 33.2l-4.2 4.2"/><circle cx="24" cy="24" r="13"/>',
+  // ciężarówka - logistyka
+  '<path d="M4 12h24v22H4zM28 19h9l7 8v7H28z"/><circle cx="13" cy="36" r="4"/><circle cx="36" cy="36" r="4"/>',
+];
+---
+
+<section class="pr">
+  <div class="pr-wrap">
+    <div class="pr-head">
+      <div
+        style="font-size: 11px; font-weight: 500; letter-spacing: 0.34em; text-transform: uppercase; color: var(--signal-yellow);"
+      >
+        {copy.eye}
+      </div>
+      <h1 class="pr-h">{copy.h}</h1>
+      <p class="pr-lede">{copy.lede}</p>
+    </div>
+
+    <ol class="pr-steps">
+      {
+        copy.steps.map(([title, text], i) => (
+          <li class="pr-step" data-reveal style={`transition-delay:${i * 90}ms`}>
+            <div class="pr-rail">
+              <span class="pr-ico">
+                <svg
+                  viewBox="0 0 48 48"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  set:html={icons[i]}
+                />
+              </span>
+              {i < copy.steps.length - 1 && (
+                <span class="pr-link" aria-hidden="true">
+                  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 2l4 4-4 4" />
+                  </svg>
+                </span>
+              )}
+            </div>
+            <div class="pr-body">
+              <span class="pr-n">0{i + 1}</span>
+              <h2 class="pr-t">{title}</h2>
+              <p class="pr-d">{text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style is:global>
+  .pr {
+    --pr-ink: #fff;
+    --pr-body: #9a988f;
+    --pr-line: #2a2a2a;
+    --pr-card: #141414;
+    --pr-ico: 104px;
+  }
+  html.st-light .pr {
+    --pr-ink: #0a0a0a;
+    --pr-body: #3d3b37;
+    --pr-line: rgba(10, 10, 10, 0.16);
+    --pr-card: #fff;
+  }
+  .pr-wrap {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: clamp(72px, 9vw, 128px) 40px clamp(72px, 9vw, 128px);
+    box-sizing: border-box;
+    min-height: calc(100vh - 72px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .pr-h {
+    margin: 22px 0 0;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--pr-ink);
+    font-size: clamp(38px, 5.4vw, 84px);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+  }
+  html.st-light .pr-h {
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: -0.035em;
+  }
+  .pr-lede {
+    margin: 22px 0 0;
+    max-width: 520px;
+    font-weight: 300;
+    font-size: 18px;
+    line-height: 1.65;
+    color: var(--pr-body);
+  }
+  .pr-steps {
+    list-style: none;
+    margin: clamp(48px, 6vw, 88px) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0 clamp(16px, 2vw, 32px);
+  }
+  .pr-rail {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: var(--pr-ico);
+  }
+  .pr-ico {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: var(--pr-ico);
+    height: var(--pr-ico);
+    border-radius: 50%;
+    background: var(--pr-card);
+    border: 1px solid var(--pr-line);
+    color: var(--pr-ink);
+    transition:
+      background 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .pr-ico svg {
+    width: 44px;
+    height: 44px;
+  }
+  .pr-step:hover .pr-ico {
+    background: var(--signal-yellow, #efd32b);
+    border-color: var(--signal-yellow, #efd32b);
+    color: #0a0a0a;
+  }
+  /* łącznik do następnego etapu: linia przerywana ze strzałką pośrodku */
+  .pr-link {
+    position: absolute;
+    left: calc(var(--pr-ico) + 10px);
+    right: calc(-1 * clamp(16px, 2vw, 32px) + 10px);
+    top: 50%;
+    height: 0;
+    border-top: 1.5px dashed var(--pr-line);
+    color: var(--pr-ink);
+  }
+  .pr-link svg {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 14px;
+    height: 14px;
+    padding: 4px;
+    transform: translate(-50%, -50%);
+    background: var(--signal-yellow, #efd32b);
+    color: #0a0a0a;
+    border-radius: 50%;
+    box-sizing: content-box;
+  }
+  .pr-body {
+    margin-top: 28px;
+    padding-right: 8px;
+  }
+  .pr-n {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--pr-body);
+  }
+  .pr-t {
+    margin: 10px 0 0;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--pr-ink);
+    font-size: clamp(18px, 1.6vw, 24px);
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+  }
+  html.st-light .pr-t {
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: -0.02em;
+  }
+  .pr-d {
+    margin: 12px 0 0;
+    font-weight: 300;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--pr-body);
+  }
+
+  @media (max-width: 980px) {
+    .pr {
+      --pr-ico: 72px;
+    }
+    .pr-wrap {
+      padding: 56px 24px 64px;
+    }
+    .pr-steps {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+    .pr-step {
+      display: grid;
+      grid-template-columns: var(--pr-ico) minmax(0, 1fr);
+      gap: 20px;
+    }
+    .pr-rail {
+      height: auto;
+      align-items: flex-start;
+    }
+    .pr-ico svg {
+      width: 32px;
+      height: 32px;
+    }
+    .pr-link {
+      left: 50%;
+      right: auto;
+      top: calc(var(--pr-ico) + 8px);
+      bottom: 8px;
+      height: auto;
+      width: 0;
+      border-top: 0;
+      border-left: 1.5px dashed var(--pr-line);
+    }
+    .pr-link svg {
+      left: 0;
+      top: 50%;
+      transform: translate(-50%, -50%) rotate(90deg);
+    }
+    .pr-body {
+      margin-top: 0;
+      padding: 8px 0 44px;
+    }
+    .pr-step:last-child .pr-body {
+      padding-bottom: 0;
+    }
+  }
+</style>

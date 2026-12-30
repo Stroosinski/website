@@ -1,0 +1,17 @@
+---
+/**
+ * PROTOTYP: infografika procesu realizacji zlecenia (pięć etapów z piktogramami).
+ * Poza indeksem wyszukiwarek i poza mapą strony.
+ */
+import Page from '@/layouts/Page.astro';
+import Process from '@/components/Process.astro';
+---
+
+<Page lang="pl" route="studio" noindex>
+  <Process lang="pl" />
+</Page>
+
+<script>
+  import '@/scripts/veil';
+  import '@/scripts/reveal';
+</script>
