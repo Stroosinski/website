@@ -1081,13 +1081,16 @@ const h1Lead = h1Words.join(' ');
   }
   .st-open__main.is-pale .st-open__down,
   .st-open__main.is-pale .st-open__pill {
-    background: rgba(10, 10, 10, 0.86);
-    color: #fff;
+    background: var(--st-yellow);
+    color: #0a0a0a;
+    text-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   .st-open__main.is-pale .st-open__down:hover,
   .st-open__main.is-pale .st-open__pill:hover {
-    background: var(--st-yellow);
-    color: #0a0a0a;
+    background: #0a0a0a;
+    color: #fff;
   }
   /* menu w jasnej wersji: na komputerze wysuwa się dopiero po zbliżeniu myszki do góry */
   @media (hover: hover) and (pointer: fine) {
