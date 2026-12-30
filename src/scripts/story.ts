@@ -81,14 +81,54 @@ function open(root: HTMLElement) {
   const SIDES_AT = 5.047;
   const SIDE = 4.7;
 
-  // pole sceny bez pasków: u góry stoi menu (80 px), dookoła 8 px
-  const box = () => ({ w: stage.clientWidth - 16, h: stage.clientHeight - 88 });
+  // pole sceny bez odstępów (u góry bywa miejsce na menu)
+  const box = () => {
+    const cs = getComputedStyle(stage);
+    return {
+      w: stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+      h: stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom),
+    };
+  };
   const stacked = () => stage.clientWidth < 768;
   const cardH = () => {
     const { w, h } = box();
     return stacked() ? Math.min(564, w * 1.1, h - w * 0.96) : Math.min(564, h - 96, w * 0.75);
   };
   const cardW = () => Math.min(box().w, (cardH() * 448) / 564);
+
+  // PROTOTYP: przełącznik zdjęć na otwarciu
+  const photo = $<HTMLImageElement>('[data-st-open-photo]', root);
+  const picks = $$<HTMLButtonElement>('[data-st-open-pick] button', root);
+  if (photo && picks.length) {
+    const mark = (n: string) => picks.forEach((b) => b.classList.toggle('is-on', b.dataset.hero === n));
+    mark(photo.dataset.hero || '1');
+    picks.forEach((b) =>
+      b.addEventListener('click', () => {
+        photo.src = b.dataset.src || photo.src;
+        photo.style.objectPosition = b.dataset.pos || '50% 50%';
+        main.classList.toggle('is-pale', b.dataset.pale === '1');
+        mark(b.dataset.hero || '1');
+        const url = new URL(location.href);
+        url.searchParams.set('hero', b.dataset.hero || '1');
+        history.replaceState(null, '', url);
+      })
+    );
+  }
+
+  // menu wysuwa się, gdy myszka zbliży się do górnej krawędzi
+  const html = document.documentElement;
+  const header = document.querySelector<HTMLElement>('.site > header');
+  window.addEventListener(
+    'mousemove',
+    (e) => {
+      const over = !!header && header.matches(':hover');
+      if (e.clientY < 70 || over) html.classList.add('st-hdr');
+      else if (e.clientY > 130) html.classList.remove('st-hdr');
+    },
+    { passive: true }
+  );
+  header?.addEventListener('focusin', () => html.classList.add('st-hdr'));
+  header?.addEventListener('focusout', () => html.classList.remove('st-hdr'));
 
   gsap.set(left, { opacity: 0, xPercent: -20, scale: 0.7 });
   gsap.set(right, { opacity: 0, xPercent: 20, scale: 0.7 });

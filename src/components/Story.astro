@@ -29,8 +29,15 @@ interface Props {
 const { lang, theme = 'dark' } = Astro.props;
 const light = theme === 'light';
 // jasna wersja: zdjęcie stockowe na otwarciu i cztery nasze realizacje w kolażu
-// zdjęcie stockowe: Unsplash, photo-1509967419530-da38b4704bc6 (kadr przycięty do twarzy)
-const stock = '/assets/imgc/cover/stock-hero.lg.webp';
+// PROTOTYP: warianty zdjęcia na otwarciu jasnej wersji (przełącznik, adres ?hero=N)
+// pale = jasne zdjęcie, na którym napisy muszą być ciemne
+const heroes = [
+  { src: '/assets/imgc/cover/hero-paproc-obrocona.lg.webp', pos: '50% 50%', pale: true },
+  { src: '/assets/imgc/cover/hero-paproc-kadr.lg.webp', pos: '50% 60%', pale: true },
+  { src: '/assets/imgc/cover/hero-roslina.lg.webp', pos: '50% 70%', pale: true }, // Unsplash photo-1501004318641-b39e6451bec6
+  { src: '/assets/imgc/cover/hero-oko.lg.webp', pos: '50% 50%', pale: false }, // Unsplash photo-1483519173755-be893fab1f46
+  { src: '/assets/imgc/cover/hero-portret.lg.webp', pos: '50% 38%', pale: false }, // Unsplash photo-1509967419530-da38b4704bc6
+];
 const collage = ['vogue', 'london-ribbons', 'leaves', 'copper-cages'].map((f) => `/assets/imgc/${f}.lg.webp`);
 const t = useTranslations(lang);
 const services = (lang === 'pl' ? pl : en).services as { n: string; t: string }[];
@@ -66,8 +73,36 @@ const items = services.slice(0, 3).map((sv, i) => ({ title: sv.t, meta: sv.n, sr
               <div class="st-open__frame"><img src={collage[0]} alt="" loading="eager" decoding="async" /></div>
               <div class="st-open__frame st-open__frame--small"><img src={collage[1]} alt="" loading="eager" decoding="async" /></div>
             </div>
-            <div class="st-open__main" data-st-open-main>
-              <img src={stock} alt="" fetchpriority="high" decoding="async" />
+            <div class:list={['st-open__main', heroes[0].pale && 'is-pale']} data-st-open-main>
+              <img
+                src={heroes[0].src}
+                style={`object-position:${heroes[0].pos}`}
+                alt=""
+                fetchpriority="high"
+                decoding="async"
+                data-st-open-photo
+              />
+              <script is:inline define:vars={{ heroes }}>
+                (function () {
+                  var n = parseInt(new URLSearchParams(location.search).get('hero') || '1', 10);
+                  var h = heroes[n - 1];
+                  var im = document.querySelector('[data-st-open-photo]');
+                  if (!h || !im || n === 1) return;
+                  im.src = h.src;
+                  im.style.objectPosition = h.pos;
+                  im.dataset.hero = String(n);
+                  im.parentElement.classList.toggle('is-pale', h.pale);
+                })();
+              </script>
+              <div class="st-open__pick" data-st-open-pick aria-label="Hero photo">
+                {
+                  heroes.map((h, i) => (
+                    <button type="button" data-hero={i + 1} data-src={h.src} data-pos={h.pos} data-pale={h.pale ? '1' : ''}>
+                      {i + 1}
+                    </button>
+                  ))
+                }
+              </div>
               <div class="st-open__over" data-st-open-title>
                 <h1 class="st-open__title">{t('hero.h1')}</h1>
                 <div class="st-open__bar">
@@ -858,9 +893,6 @@ const items = services.slice(0, 3).map((sv, i) => ({ title: sv.t, meta: sv.n, sr
     height: 100%;
     object-fit: cover;
   }
-  .st-open__main > img {
-    object-position: 50% 38%;
-  }
   .st-open__main {
     position: relative;
     flex: none;
@@ -895,7 +927,7 @@ const items = services.slice(0, 3).map((sv, i) => ({ title: sv.t, meta: sv.n, sr
     position: absolute;
     left: clamp(16px, 2.6vw, 40px);
     right: clamp(16px, 2.6vw, 40px);
-    bottom: clamp(16px, 2.6vw, 36px);
+    bottom: clamp(32px, 6.5vh, 72px);
     display: flex;
     align-items: center;
     gap: clamp(16px, 3vw, 44px);
@@ -928,6 +960,7 @@ const items = services.slice(0, 3).map((sv, i) => ({ title: sv.t, meta: sv.n, sr
     width: 52px;
   }
   .st-open__pill {
+    margin-left: auto;
     gap: 28px;
     padding: 0 24px;
     font-weight: 500;
@@ -978,6 +1011,65 @@ const items = services.slice(0, 3).map((sv, i) => ({ title: sv.t, meta: sv.n, sr
   }
   .st--light .st-kadr__corners i {
     border-color: #0a0a0a;
+  }
+
+  /* jasne zdjęcie na otwarciu: ciemne napisy, bez przyciemnienia */
+  .st-open__main.is-pale .st-open__over {
+    color: #0a0a0a;
+    background: none;
+    text-shadow: 0 0 22px rgba(244, 242, 236, 0.95), 0 0 6px rgba(244, 242, 236, 0.8);
+  }
+  .st-open__main.is-pale .st-open__down,
+  .st-open__main.is-pale .st-open__pill {
+    background: rgba(10, 10, 10, 0.86);
+    color: #fff;
+  }
+  .st-open__main.is-pale .st-open__down:hover,
+  .st-open__main.is-pale .st-open__pill:hover {
+    background: var(--st-yellow);
+    color: #0a0a0a;
+  }
+  /* PROTOTYP: przełącznik zdjęć na otwarciu */
+  .st-open__pick {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 6px;
+  }
+  .st-open__pick button {
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(10, 10, 10, 0.55);
+    color: #fff;
+    font: 700 11px/1 Roboto, sans-serif;
+    cursor: pointer;
+  }
+  .st-open__pick button.is-on {
+    background: var(--st-yellow);
+    color: #0a0a0a;
+  }
+  .st-scrolled .st-open__pick {
+    display: none;
+  }
+
+  /* menu w jasnej wersji: na komputerze wysuwa się dopiero po zbliżeniu myszki do góry */
+  @media (hover: hover) and (pointer: fine) {
+    .st-on.st-light .site > header {
+      transform: translateY(-100%) !important;
+      opacity: 0;
+    }
+    .st-on.st-light.st-hdr .site > header {
+      transform: none !important;
+      opacity: 1;
+    }
+    .st-on .st-open__stage {
+      padding-top: var(--so-edge);
+    }
   }
 
   @media (max-width: 767px) {
