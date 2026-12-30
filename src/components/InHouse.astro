@@ -32,16 +32,17 @@ type Item = { n: string; t: string; d: string };
 const items = site.inhouse as Item[];
 const one = (site.stats as { k: string; v: string }[]).at(-1)!;
 const heading = t('studio.inhouse');
-const note = lang === 'pl' ? 'Wszystko pod jednym dachem' : 'Everything under one roof';
 
 // Zdjęcia stockowe (Unsplash, licencja Unsplash) dobrane do pozycji, kolejność jak
 // w site.*.json. Właściciel 2026-12-30: stock zamiast kadrów z pracowni.
 // Źródła: images.unsplash.com/photo-<id>
-//  01 1600697395543-ef3ee6e9af7b  02 1769147339214-076740872485
-//  03 1781032040825-04240013c228  04 1693031630369-bd429a57f115
-//  05 1611117775350-ac3950990985  06 1674485190969-4347f72aad0e
+//  01 1600697395543-ef3ee6e9af7b  02 1687179184512-d1dd033daefe
+//  03 1781032040825-04240013c228  04 1693031630146-568e2f72db0e
+//  05 1611117775350-ac3950990985  06 1792262149563-61afbcb52fb7 (rozjaśnione, wkomponowane w szeroki pas)
 //  07 1447758902204-48010b87c24d  08 1645937464657-4106e824fb15
 const photos = ['01', '02', '03', '04', '05', '06', '07', '08'];
+// kadrowanie paska w pionie (wiersz jest niski i szeroki)
+const focus = ['50%', '35%', '50%', '60%', '50%', '38%', '35%', '50%'];
 const tags =
   lang === 'pl'
     ? [
@@ -68,7 +69,6 @@ const tags =
 
 <section class="ih">
   <div class="ih-inner">
-    <p class="ih-eyebrow">{note}</p>
     <div class="ih-top">
       <div>
         <h2 class="ih-h" data-ih-in>{heading}</h2>
@@ -99,6 +99,7 @@ const tags =
             <div class="ih-bg" aria-hidden="true">
               <img
                 src={`/assets/imgc/stock/ih-${photos[i]}.lg.webp`}
+                style={`object-position: ${i === 5 ? '76%' : '50%'} ${focus[i]}`}
                 alt=""
                 loading="lazy"
                 decoding="async"
