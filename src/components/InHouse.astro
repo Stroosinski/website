@@ -34,8 +34,14 @@ const one = (site.stats as { k: string; v: string }[]).at(-1)!;
 const heading = t('studio.inhouse');
 const note = lang === 'pl' ? 'Wszystko pod jednym dachem' : 'Everything under one roof';
 
-// zdjęcia z pracowni dobrane do pozycji (kolejność jak w site.*.json)
-const photos = ['13', '22', '14', '27', '07', '30', '09', '19'];
+// Zdjęcia stockowe (Unsplash, licencja Unsplash) dobrane do pozycji, kolejność jak
+// w site.*.json. Właściciel 2026-12-30: stock zamiast kadrów z pracowni.
+// Źródła: images.unsplash.com/photo-<id>
+//  01 1600697395543-ef3ee6e9af7b  02 1769147339214-076740872485
+//  03 1781032040825-04240013c228  04 1693031630369-bd429a57f115
+//  05 1611117775350-ac3950990985  06 1674485190969-4347f72aad0e
+//  07 1447758902204-48010b87c24d  08 1645937464657-4106e824fb15
+const photos = ['01', '02', '03', '04', '05', '06', '07', '08'];
 const tags =
   lang === 'pl'
     ? [
@@ -92,7 +98,7 @@ const tags =
           <li class="ih-card" data-ih-card data-ih-in tabindex="0" style={`transition-delay:${(i % 4) * 100}ms`}>
             <div class="ih-bg" aria-hidden="true">
               <img
-                src={`/assets/imgc/prod/prod-${photos[i]}.lg.webp`}
+                src={`/assets/imgc/stock/ih-${photos[i]}.lg.webp`}
                 alt=""
                 loading="lazy"
                 decoding="async"
