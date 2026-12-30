@@ -81,10 +81,13 @@ const h1Lead = h1Words.join(' ');
                 data-st-open-photo
               />
               <div class="st-open__over" data-st-open-title>
-                <h1 class="st-open__title">
-                  <span data-st-open-lead>{h1Lead}</span>{' '}
-                  <span class="st-open__last" data-st-open-last>{h1Last}</span>
-                </h1>
+                <div class="st-open__head" data-st-open-head>
+                  <h1 class="st-open__title">
+                    <span data-st-open-lead>{h1Lead}</span>{' '}
+                    <span class="st-open__last" data-st-open-last>{h1Last}</span>
+                  </h1>
+                  <p class="st-open__tagline" data-st-open-tagline>{t('hero.tagline')}</p>
+                </div>
                 <div class="st-open__bar">
                   <a class="st-open__down" href="#st-work" aria-label={t('hero.cta1')}>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14" /><path d="M6 13l6 6 6-6" /></svg>
@@ -903,6 +906,22 @@ const h1Lead = h1Words.join(' ');
     letter-spacing: -0.045em;
     white-space: nowrap;
     position: relative;
+  }
+  .st-open__head {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: none;
+  }
+  .st-open__tagline {
+    margin: clamp(10px, 1.4vw, 24px) 0 0;
+    font-weight: 500;
+    font-size: clamp(17px, 2.1vw, 34px);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    text-align: center;
+    white-space: nowrap;
   }
   .st-open__title span {
     display: inline-block;

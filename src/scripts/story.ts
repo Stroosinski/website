@@ -116,11 +116,14 @@ function open(root: HTMLElement) {
   const lead = $('[data-st-open-lead]', title);
   const last = $('[data-st-open-last]', title);
   const bar = $('.st-open__bar', title);
-  const fading = [lead, bar].filter(Boolean) as HTMLElement[];
+  const head = $('[data-st-open-head]', title);
+  const tagline = $('[data-st-open-tagline]', title);
+  const fading = [lead, tagline, bar].filter(Boolean) as HTMLElement[];
   const lastX = () => (h1 && last ? h1.offsetWidth / 2 - (last.offsetLeft + last.offsetWidth / 2) : 0);
   // dłuższe słowo (np. polskie „wrażenia") zmniejsza się, żeby zmieścić się na karcie
   const lastScale = () => (last ? Math.min(1, (cardW() * 0.84) / last.offsetWidth) : 1);
-  const lastY = () => (h1 && last ? h1.offsetHeight / 2 - (last.offsetTop + last.offsetHeight / 2) : 0);
+  const lastY = () =>
+    h1 && last && head ? head.offsetHeight / 2 - (h1.offsetTop + last.offsetTop + last.offsetHeight / 2) : 0;
 
   gsap.set(left, { opacity: 0, xPercent: -20, scale: 0.7 });
   gsap.set(right, { opacity: 0, xPercent: 20, scale: 0.7 });
