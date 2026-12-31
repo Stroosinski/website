@@ -19,8 +19,9 @@ const copy = processCopy(lang);
 <section class="pt" data-pt>
   <div class="pt-wrap">
     <div class="pt-head">
-      <div class="pt-eye">{pl ? 'W skrócie' : 'In short'}</div>
-      <h2 class="pt-h">{pl ? 'Pięć etapów na jednej osi.' : 'Five stages on one line.'}</h2>
+      <div class="pt-eye">{pl ? 'Jak działamy' : 'How we work'}</div>
+      <h1 class="pt-h">{copy.h}</h1>
+      <p class="pt-lede">{copy.lede}</p>
     </div>
 
     <ol class="pt-nodes" data-pt-nodes>
@@ -60,19 +61,17 @@ const copy = processCopy(lang);
     --pt-card: #18191a;
     --pt-border: #2a2b2c;
     --pt-yellow: var(--signal-yellow, #efd32b);
-    border-top: 1px solid #161616;
   }
   :global(html.st-light) .pt {
     --pt-ink: #0a0a0a;
     --pt-body: #3d3b37;
     --pt-card: #fff;
     --pt-border: rgba(10, 10, 10, 0.12);
-    border-top-color: rgba(10, 10, 10, 0.08);
   }
   .pt-wrap {
     max-width: 64rem;
     margin: 0 auto;
-    padding: clamp(72px, 9vw, 130px) 24px clamp(96px, 12vw, 180px);
+    padding: clamp(132px, 13vw, 190px) 24px clamp(72px, 9vw, 130px);
   }
   .pt-head {
     text-align: center;
@@ -94,13 +93,21 @@ const copy = processCopy(lang);
     text-transform: uppercase;
     letter-spacing: -0.02em;
     line-height: 1.02;
-    font-size: clamp(34px, 4.6vw, 64px);
+    font-size: clamp(40px, 6.4vw, 96px);
     color: var(--pt-ink);
   }
   :global(html.st-light) .pt-h {
     font-weight: 500;
     text-transform: none;
     letter-spacing: -0.04em;
+  }
+  .pt-lede {
+    margin: 22px auto 0;
+    max-width: 40ch;
+    font-weight: 300;
+    font-size: clamp(16px, 1.4vw, 19px);
+    line-height: 1.6;
+    color: var(--pt-body);
   }
   .pt-nodes {
     list-style: none;

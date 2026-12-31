@@ -53,12 +53,8 @@ const total = String(copy.steps.length).padStart(2, '0');
 ---
 
 <div class="pj" data-pj>
-  <header class="pj-hero">
-    <div class="pj-eye"><span class="pj-dot"></span>{t.eye}</div>
-    <h1 class="pj-h1">{copy.h}</h1>
-    <p class="pj-lede">{copy.lede}</p>
-    <div class="pj-scroll" aria-hidden="true"><span></span>{t.scroll}</div>
-  </header>
+  {/* dawne otwarcie (pj-hero) ukryte na życzenie właściciela 2026-12-31: stronę otwiera oś pięciu etapów */}
+  <slot />
 
   <div class="pj-track" data-pj-track>
     <div class="pj-stage" data-pj-stage>
@@ -112,8 +108,6 @@ const total = String(copy.steps.length).padStart(2, '0');
       <div class="pj-bar" aria-hidden="true"><span class="pj-fill" data-pj-fill></span></div>
     </div>
   </div>
-
-  <slot />
 
   <section class="pj-cta">
     <h2 class="pj-cta__h">{t.ctaH}</h2>
