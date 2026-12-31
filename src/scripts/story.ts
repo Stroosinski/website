@@ -408,7 +408,26 @@ function quietEnd(root: HTMLElement) {
       footer.style.backgroundColor = light ? '#f1efea' : '#000';
     }
   }
-  ScrollTrigger.create({ trigger: section, start: 'top top', end: 'max', pin: true, pinSpacing: false });
+  // sekcja niższa o wysokość stopki: po dojechaniu do końca napis z przyciskiem stoi na środku nad stopką.
+  // Gdy stopka zajmuje ponad pół ekranu (telefon), zostaje zwykłe przewijanie bez przypięcia.
+  const fits = () => !!footer && footer.offsetHeight < window.innerHeight * 0.5;
+  const size = () => {
+    if (fits()) {
+      section.style.minHeight = `${window.innerHeight - footer!.offsetHeight}px`;
+      section.style.paddingTop = section.style.paddingBottom = '6vh';
+      hold.style.height = '55vh';
+    } else {
+      section.style.minHeight = section.style.paddingTop = section.style.paddingBottom = '';
+      hold.style.height = '0px';
+    }
+  };
+  size();
+  ScrollTrigger.addEventListener('refreshInit', size);
+  ScrollTrigger.matchMedia({
+    '(min-width: 1px)': () => {
+      if (fits()) ScrollTrigger.create({ trigger: section, start: 'top top', end: 'max', pin: true, pinSpacing: false });
+    },
+  });
   if (cta) {
     gsap.from(cta, {
       autoAlpha: 0,
