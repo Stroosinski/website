@@ -71,26 +71,10 @@ const tags =
 <section class="ih">
   <div class="ih-inner">
     <div class="ih-top">
-      <div>
+      <div class="ih-hw" data-ih-roof>
         <h2 class="ih-h" data-ih-in>{heading}</h2>
-        <span aria-hidden="true" class="ih-rule"></span>
+        <svg class="ih-roof" aria-hidden="true"><polyline fill="none" points="0,0 0,0 0,0"></polyline></svg>
       </div>
-      <p class="ih-lede">
-        {
-          lang === 'pl' ? (
-            <>
-              Osiem specjalizacji na jednej hali. Od pierwszego szkicu po gotową witrynę,{' '}
-              <b>bez łańcucha podwykonawców i przekazywania między firmami</b>, jeden zespół
-              odpowiada za efekt.
-            </>
-          ) : (
-            <>
-              Eight disciplines, one floor. From the first sketch to the finished shop window,{' '}
-              <b>no subcontractor chain and no handovers</b>, one team answerable for the result.
-            </>
-          )
-        }
-      </p>
     </div>
 
     <ol class="ih-list" data-ih-list>
@@ -161,6 +145,38 @@ const tags =
     ins.forEach((el) => io.observe(el));
   }
 
+  // daszek: żółta linia przy przewijaniu składa się w dach nad nagłówkiem,
+  // potem prostuje się i zjeżdża pod nagłówek jako podkreślenie (życzenie właściciela 2026-12-31)
+  document.querySelectorAll<HTMLElement>('[data-ih-roof]').forEach((wrap) => {
+    const line = wrap.querySelector('polyline');
+    const head = wrap.querySelector<HTMLElement>('.ih-h');
+    if (!line || !head) return;
+    const clamp = (v: number) => Math.min(1, Math.max(0, v));
+    const ease = (v: number) => v * v * (3 - 2 * v);
+    const draw = () => {
+      const w = wrap.clientWidth;
+      const h = head.offsetHeight;
+      const vh = window.innerHeight;
+      const top = wrap.getBoundingClientRect().top;
+      // 0: nagłówek wchodzi od dołu ekranu, 1: jest w górnej ćwiartce
+      const p = reduced ? 1 : clamp((vh * 0.92 - top) / (vh * 0.7));
+      const build = ease(clamp(p / 0.42));
+      const fall = ease(clamp((p - 0.62) / 0.38));
+      const rise = Math.min(w * 0.085, 96) * build * (1 - fall);
+      const width = Math.min(w, 120) + (w - Math.min(w, 120)) * build;
+      const y = -16 + (h + 16 + Math.max(14, h * 0.16)) * fall;
+      line.setAttribute('points', `0,${y} ${width / 2},${y - rise} ${width},${y}`);
+    };
+    let rr = 0;
+    const tick = () => {
+      cancelAnimationFrame(rr);
+      rr = requestAnimationFrame(draw);
+    };
+    window.addEventListener('scroll', tick, { passive: true });
+    window.addEventListener('resize', tick);
+    draw();
+  });
+
   lists.forEach((list) => {
     const cards = Array.from(list.querySelectorAll<HTMLElement>('[data-ih-card]'));
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -227,6 +243,7 @@ const tags =
     grid-template-columns: minmax(0, 1fr) minmax(0, auto);
     gap: 24px 64px;
     align-items: end;
+    padding-top: clamp(36px, 6vw, 84px);
     margin-bottom: clamp(40px, 5vw, 64px);
   }
   .ih-h {
@@ -247,30 +264,30 @@ const tags =
     opacity: 1;
     transform: none;
   }
-  .ih-rule {
-    display: block;
-    width: 120px;
-    height: 2px;
-    margin-top: 28px;
-    background: var(--signal-yellow, #efd32b);
-    transform-origin: left;
-    transform: scaleX(0);
-    transition: transform 0.9s 0.3s var(--ih-ease);
+  .ih-hw {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    padding-bottom: clamp(24px, 3.4vw, 48px);
   }
-  .ih-h.in + .ih-rule {
-    transform: scaleX(1);
+  .ih-hw .ih-h {
+    position: relative;
+    z-index: 1;
   }
-  .ih-lede {
-    margin: 0;
-    max-width: 34ch;
-    font-weight: 300;
-    font-size: clamp(16px, 1.3vw, 18px);
-    line-height: 1.65;
-    color: #c9c7c1;
+  .ih-roof {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
   }
-  .ih-lede b {
-    font-weight: 700;
-    color: #f4f2ec;
+  .ih-roof polyline {
+    stroke: var(--signal-yellow, #efd32b);
+    stroke-width: 3px;
+    stroke-linejoin: miter;
+    stroke-linecap: square;
   }
 
   .ih-list {
