@@ -32,14 +32,14 @@ export function processCopy(lang: Locale) {
 
 // piktogramy: siatka 48, linia 1.75, bez wypełnień
 export const icons = [
-  // lupa nad kartką z briefem
-  '<rect x="8" y="6" width="22" height="30" rx="2"/><path d="M13 14h12M13 20h8"/><circle cx="30" cy="30" r="7"/><path d="m35.2 35.2 6.3 6.3"/>',
-  // ołówek i linia szkicu
-  '<path d="M31 8l9 9-20 20-11 2 2-11z"/><path d="M27 12l9 9"/><path d="M9 43h30"/>',
-  // sześcian - model / prototyp
-  '<path d="M24 5l16 9v20l-16 9-16-9V14z"/><path d="M8 14l16 9 16-9M24 23v20"/>',
-  // koło zębate - produkcja
-  '<circle cx="24" cy="24" r="6.5"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.6 10.6l4.2 4.2M33.2 33.2l4.2 4.2M37.4 10.6l-4.2 4.2M14.8 33.2l-4.2 4.2"/><circle cx="24" cy="24" r="13"/>',
-  // ciężarówka - logistyka
-  '<path d="M4 12h24v22H4zM28 19h9l7 8v7H28z"/><circle cx="13" cy="36" r="4"/><circle cx="36" cy="36" r="4"/>',
+  // tarcza z trafieniem w środek - ustalenie celu
+  '<circle cx="22" cy="26" r="16"/><circle cx="22" cy="26" r="8"/><path d="M22 26L42 6M35 6h7v7"/>',
+  // krzywa z węzłami i uchwytem - rysunek projektowy
+  '<path d="M7 38C15 8 31 42 41 12"/><rect x="4" y="35" width="6" height="6"/><rect x="38" y="9" width="6" height="6"/><path d="M13 13l22 24"/><circle cx="11.500" cy="11.500" r="2.200"/><circle cx="36.500" cy="38.500" r="2.200"/>',
+  // detal z liniami wymiarowymi - rysunek techniczny
+  '<path d="M15 6h26v14H29v18H15z"/><path d="M7 6v32M4.500 9L7 6l2.500 3M4.500 35L7 38l2.500-3"/><path d="M15 44h14M15 42v4M29 42v4"/>',
+  // wrzeciono frezarki nad płytą
+  '<rect x="17" y="4" width="14" height="15" rx="1.500"/><path d="M20 19l2 6h4l2-6M24 25v10"/><path d="M5 35h14M29 35h14M5 35v7h38v-7"/><path d="M13 29l-4-3M35 29l4-3"/>',
+  // skrzynia transportowa z taśmą
+  '<path d="M6 19l18-9 18 9v18l-18 9-18-9z"/><path d="M6 19l18 9 18-9M24 28v18"/><path d="M15 14.500l18 9v7"/>',
 ];
