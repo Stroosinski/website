@@ -1,0 +1,235 @@
+---
+/**
+ * PROTOTYP „Jak działamy”: skrót pięciu etapów jako pionowa oś czasu.
+ * Wzorzec: BYQ Supply, gem scroll-timeline-01 (życzenie właściciela 2026-12-31).
+ * Żółta oś rysuje się przy przewijaniu, piktogram etapu „wyskakuje” na osi,
+ * a karta wsuwa się z boku, raz z prawej, raz z lewej. Bez numerów.
+ */
+import type { Locale } from '@/i18n';
+import { processCopy, icons } from './process-data';
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const pl = lang === 'pl';
+const copy = processCopy(lang);
+---
+
+<section class="pt" data-pt>
+  <div class="pt-wrap">
+    <div class="pt-head">
+      <div class="pt-eye">{pl ? 'W skrócie' : 'In short'}</div>
+      <h2 class="pt-h">{pl ? 'Pięć etapów na jednej osi.' : 'Five stages on one line.'}</h2>
+    </div>
+
+    <ol class="pt-nodes" data-pt-nodes>
+      <span class="pt-track" aria-hidden="true"><span class="pt-fill" data-pt-fill></span></span>
+      {
+        copy.steps.map(([title, text], i) => (
+          <li class="pt-node" data-pt-node data-side={i % 2 === 0 ? 'right' : 'left'}>
+            <span class="pt-dot" data-pt-dot>
+              <svg
+                viewBox="0 0 48 48"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                set:html={icons[i]}
+              />
+            </span>
+            <div class="pt-card" data-pt-card>
+              <h3 class="pt-t">{title}</h3>
+              <p class="pt-d">{text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<script src="../scripts/processtimeline.ts"></script>
+
+<style>
+  .pt {
+    --pt-ink: #f4f2ec;
+    --pt-body: #9a988f;
+    --pt-card: #18191a;
+    --pt-border: #2a2b2c;
+    --pt-yellow: var(--signal-yellow, #efd32b);
+    border-top: 1px solid #161616;
+  }
+  :global(html.st-light) .pt {
+    --pt-ink: #0a0a0a;
+    --pt-body: #3d3b37;
+    --pt-card: #fff;
+    --pt-border: rgba(10, 10, 10, 0.12);
+    border-top-color: rgba(10, 10, 10, 0.08);
+  }
+  .pt-wrap {
+    max-width: 64rem;
+    margin: 0 auto;
+    padding: clamp(72px, 9vw, 130px) 24px clamp(96px, 12vw, 180px);
+  }
+  .pt-head {
+    text-align: center;
+    margin-bottom: clamp(56px, 7vw, 96px);
+  }
+  .pt-eye {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: var(--pt-yellow);
+  }
+  :global(html.st-light) .pt-eye {
+    color: #0a0a0a;
+  }
+  .pt-h {
+    margin: 18px 0 0;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    line-height: 1.02;
+    font-size: clamp(34px, 4.6vw, 64px);
+    color: var(--pt-ink);
+  }
+  :global(html.st-light) .pt-h {
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: -0.04em;
+  }
+  .pt-nodes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 7rem;
+  }
+  .pt-track {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 3rem;
+    bottom: 3rem;
+    width: 2px;
+    background: var(--pt-border);
+    overflow: hidden;
+    border-radius: 1px;
+  }
+  .pt-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--pt-yellow);
+    transform: scaleY(0);
+    transform-origin: top center;
+    border-radius: 1px;
+    will-change: transform;
+  }
+  .pt-node {
+    display: grid;
+    grid-template-columns: 1fr 6rem 1fr;
+    align-items: center;
+    position: relative;
+  }
+  .pt-dot {
+    grid-column: 2;
+    justify-self: center;
+    display: grid;
+    place-items: center;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: var(--pt-card);
+    border: 2px solid var(--pt-border);
+    color: var(--pt-body);
+    transform: scale(0.6);
+    z-index: 1;
+    transition:
+      background-color 0.35s ease,
+      border-color 0.35s ease,
+      color 0.35s ease;
+  }
+  .pt-dot svg {
+    width: 36px;
+    height: 36px;
+  }
+  .pt-dot.is-active {
+    background: var(--pt-yellow);
+    border-color: var(--pt-yellow);
+    color: #0a0a0a;
+  }
+  .pt-card {
+    grid-row: 1;
+    max-width: 24rem;
+    padding: 1.75rem 2rem;
+    border-radius: 1rem;
+    background: var(--pt-card);
+    border: 1px solid var(--pt-border);
+    will-change: transform, opacity;
+  }
+  .pt-node[data-side='right'] .pt-card {
+    grid-column: 3;
+    justify-self: start;
+  }
+  .pt-node[data-side='left'] .pt-card {
+    grid-column: 1;
+    justify-self: end;
+  }
+  .pt-t {
+    margin: 0 0 0.65rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: clamp(20px, 2vw, 26px);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    color: var(--pt-ink);
+  }
+  :global(html.st-light) .pt-t {
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: -0.03em;
+  }
+  .pt-d {
+    margin: 0;
+    font-weight: 300;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--pt-body);
+  }
+
+  @media (max-width: 700px) {
+    .pt-nodes {
+      gap: 3.5rem;
+    }
+    .pt-track {
+      left: 28px;
+      transform: none;
+    }
+    .pt-node {
+      grid-template-columns: 56px 1fr;
+      column-gap: 18px;
+    }
+    .pt-dot {
+      grid-column: 1;
+      width: 56px;
+      height: 56px;
+    }
+    .pt-dot svg {
+      width: 30px;
+      height: 30px;
+    }
+    .pt-node[data-side='right'] .pt-card,
+    .pt-node[data-side='left'] .pt-card {
+      grid-column: 2;
+      justify-self: start;
+      max-width: 100%;
+      padding: 1.4rem 1.4rem;
+    }
+  }
+</style>
