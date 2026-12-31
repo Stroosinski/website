@@ -89,9 +89,7 @@ const h1Lead = h1Words.join(' ');
                   <p class="st-open__tagline" data-st-open-tagline>{t('hero.tagline')}</p>
                 </div>
                 <div class="st-open__bar">
-                  <a class="st-open__down" href="#st-work" aria-label={t('hero.cta1')}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14" /><path d="M6 13l6 6 6-6" /></svg>
-                  </a>
+                  <span class="st-open__cue" aria-hidden="true"><i></i></span>
                   <p>{t('hero.standfirst')}</p>
                   <a class="st-open__pill" href={workHref}>
                     {t('hero.cta1')}
@@ -987,6 +985,40 @@ const h1Lead = h1Words.join(' ');
     font-weight: 500;
     font-size: 16px;
     letter-spacing: -0.01em;
+  }
+  /* zamiast przycisku ze strzałką: cienka linia, po której spływa kreska (życzenie właściciela 2026-12-31) */
+  .st-open__cue {
+    flex: none;
+    position: relative;
+    width: 2px;
+    height: 56px;
+    margin: 0 12px;
+    overflow: hidden;
+    background: linear-gradient(to bottom, rgba(10, 10, 10, 0.22), rgba(10, 10, 10, 0));
+  }
+  .st-open__cue i {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 60%;
+    background: linear-gradient(to bottom, rgba(10, 10, 10, 0), #0a0a0a 70%, rgba(10, 10, 10, 0));
+    animation: st-open-cue 1.9s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+  }
+  @keyframes st-open-cue {
+    0% {
+      transform: translateY(-100%);
+    }
+    70%,
+    100% {
+      transform: translateY(170%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .st-open__cue i {
+      animation: none;
+      transform: translateY(30%);
+    }
   }
   .st-open__down:hover,
   .st-open__pill:hover {
