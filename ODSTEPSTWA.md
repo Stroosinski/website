@@ -114,3 +114,12 @@ Bez tych zmian strona nie mogłaby być indeksowana - a to był główny powód 
 - 2026-12-31: „Under one roof” (`InHouse.astro`, wspólne z żywą stroną Możliwości): usunięty opis „Eight disciplines, one floor…”, a żółta linia przy przewijaniu składa się w daszek nad nagłówkiem i zjeżdża pod niego jako podkreślenie (bez przypinania strony). Portfolio prototypu strony głównej bez wiersza „View the index”.
 - 2026-12-31: prototyp Możliwości: „Fields of expertise” na motywie BYQ sticky-media-swap-01 (`FieldsSwap.astro`, `fieldswap.ts`; żywa strona dalej ma `Services.astro`). Daszek w „Under one roof” wycofany na życzenie właściciela, wróciła krótka żółta kreska. CTA na końcu Showcase: „Tell us about your idea” / „Start the project” (PL: „Opowiedz nam o swoim pomyśle” / „Rozpocznij projekt”).
 - 2026-12-31: „Jak działamy”: przerysowane ikony pięciu etapów (`process-data.ts`), a skrót „Five stages on one line” to teraz pionowa oś na motywie BYQ scroll-timeline-01 (`ProcessTimeline.astro`, `processtimeline.ts`), bez numerów. Prototyp Możliwości: piktogramy trzech obszarów.
+
+## 2026-12-31 – wdrożenie prototypu jako właściwej strony (decyzja właściciela)
+
+- Strona główna (`/`, `/en/`) to teraz `Story` w jasnym motywie; dawne sekcje (Hero, Philosophy, Stats, Archive, Spotlight) nie są już używane na stronie głównej.
+- Jasny motyw (`st-light` na `<html>`) obowiązuje w całym serwisie; ciemny zostaje tylko na zachowanym prototypie `/prototyp/` i `/en/prototype/` (poza indeksem).
+- „Co robimy” (`/mozliwosci/`, `/en/studio/`) ma wersję z prototypu: niższy nagłówek, „Obszary specjalizacji” na sticky-media-swap, „Pod jednym dachem” bez numerów.
+- „Jak działamy” (`/prototyp-proces/`, `/en/prototype-process/`) nie jest opublikowane: brak w menu i w mapie strony, noindex. Właściciel przygotowuje nowe teksty; oś czasu otwiera tę stronę zamiast dawnego nagłówka.
+- Adresy `/prototyp-2/`, `/en/prototype-2/`, `/prototyp-mozliwosci/`, `/en/prototype-studio/` przekierowują na właściwe strony.
+- Finał strony głównej: „Get your WOW” / „Odbierz swoje WOW”, sekcja niższa o wysokość stopki; na okładce linia z animacją zamiast przycisku ze strzałką; w menu „What we do” / „Co robimy”.

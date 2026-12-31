@@ -43,7 +43,7 @@ const preloadFonts = ['/fonts/Roboto-Black.woff2', '/fonts/Roboto-Regular.woff2'
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} class="st-light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -85,63 +85,15 @@ const preloadFonts = ['/fonts/Roboto-Black.woff2', '/fonts/Roboto-Regular.woff2'
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#0A0A0A" />
+    <meta name="theme-color" content="#F4F2EC" />
 
     <!--
-      PROTOTYP motywu jasnego. Motyw włącza wejście na /prototyp-2/ albo adres
-      z ?theme=light, wyłącza /prototyp/ albo ?theme=dark; wybór trzyma
-      przeglądarka. Obecna strona główna nie ma jasnej wersji, więc tam motyw
-      się nie włącza, a linki do niej prowadzą w tym trybie na /prototyp-2/
-      (tak samo Możliwości prowadzą na /prototyp-mozliwosci/).
-      Skrypt jest w <head>, żeby klasa była ustawiona przed pierwszym rysowaniem.
+      Motyw jasny jest motywem całego serwisu (wdrożenie prototypu 2026-12-31): klasa `st-light`
+      stoi na <html> od razu w HTML-u. Zdejmuje ją tylko zachowany do porównania ciemny
+      prototyp strony głównej (/prototyp/, /en/prototype/).
     -->
-    <script is:inline define:vars={{ themeHome: route === 'home' && !noindex }}>
-      (function () {
-        try {
-          var p = location.pathname;
-          var q = new URLSearchParams(location.search).get('theme');
-          if (/\/prototyp(e)?-2\//.test(p)) q = 'light';
-          else if (/\/prototyp(e)?\//.test(p)) q = 'dark';
-          if (q === 'light' || q === 'dark') localStorage.setItem('st-theme', q);
-          if (localStorage.getItem('st-theme') !== 'light' || themeHome) return;
-          document.documentElement.classList.add('st-light');
-          document.addEventListener('DOMContentLoaded', function () {
-            // w prototypie menu prowadzi na nowe wersje stron (główna, Możliwości)
-            var map = {
-              '/': '/prototyp-2/',
-              '/en/': '/en/prototype-2/',
-              '/mozliwosci/': '/prototyp-mozliwosci/',
-              '/en/studio/': '/en/prototype-studio/',
-            };
-            document.querySelectorAll('a[href]').forEach(function (a) {
-              var to = map[a.getAttribute('href')];
-              if (to) a.setAttribute('href', to);
-            });
-            // dodatkowa pozycja menu tylko w prototypie: „Jak działamy”
-            var onProcess = /\/prototyp(e)?-proces(s)?\//.test(p);
-            document.querySelectorAll('a[data-nav="studio"]').forEach(function (a) {
-              var en = a.getAttribute('href').indexOf('/en/') === 0;
-              var c = a.cloneNode(true);
-              c.setAttribute('data-nav', 'process');
-              c.setAttribute('href', en ? '/en/prototype-process/' : '/prototyp-proces/');
-              var sp = c.querySelector('span') || c;
-              sp.textContent = en ? 'How we work' : 'Jak działamy';
-              if (onProcess) {
-                var idle = a.parentNode.querySelector('a[data-nav="work"]');
-                if (idle && a.hasAttribute('aria-current')) {
-                  a.setAttribute('style', idle.getAttribute('style'));
-                  a.removeAttribute('aria-current');
-                }
-              } else if (c.hasAttribute('aria-current')) {
-                var idle2 = a.parentNode.querySelector('a[data-nav="work"]');
-                if (idle2) c.setAttribute('style', idle2.getAttribute('style'));
-                c.removeAttribute('aria-current');
-              }
-              a.parentNode.insertBefore(c, a.nextSibling);
-            });
-          });
-        } catch (e) {}
-      })();
+    <script is:inline>
+      if (/\/prototyp(e)?\/$/.test(location.pathname)) document.documentElement.classList.remove('st-light');
     </script>
 
     <slot name="head" />

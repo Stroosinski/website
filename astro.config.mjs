@@ -11,6 +11,13 @@ export default defineConfig({
   site: SITE,
   // Statyczny build (SSG) - pełny HTML dla SEO/GEO, zero zbędnego JS.
   output: 'static',
+  // dawne adresy prototypu prowadzą na właściwe strony (linki były rozsyłane)
+  redirects: {
+    '/prototyp-2': '/',
+    '/en/prototype-2': '/en/',
+    '/prototyp-mozliwosci': '/mozliwosci/',
+    '/en/prototype-studio': '/en/studio/',
+  },
   integrations: [
     react(),
     sitemap({
