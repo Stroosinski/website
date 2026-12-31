@@ -394,7 +394,21 @@ function quietEnd(root: HTMLElement) {
     );
   }
   // finał zajmuje cały ekran i chwilę stoi, zanim wjedzie stopka
-  ScrollTrigger.create({ trigger: section, start: 'top top', end: '+=55%', pin: true });
+  // (2026-12-31) finał nie odjeżdża w górę: zostaje przypięty do końca strony, a stopka nasuwa się na niego od dołu
+  const footer = document.querySelector<HTMLElement>('.site > footer, footer');
+  const hold = document.createElement('div');
+  hold.setAttribute('aria-hidden', 'true');
+  hold.style.height = '55vh';
+  section.after(hold);
+  if (footer) {
+    footer.style.position = 'relative';
+    footer.style.zIndex = '3';
+    const bg = getComputedStyle(footer).backgroundColor;
+    if (!bg || bg === 'transparent' || bg === 'rgba(0, 0, 0, 0)') {
+      footer.style.backgroundColor = light ? '#f1efea' : '#000';
+    }
+  }
+  ScrollTrigger.create({ trigger: section, start: 'top top', end: 'max', pin: true, pinSpacing: false });
   if (cta) {
     gsap.from(cta, {
       autoAlpha: 0,
