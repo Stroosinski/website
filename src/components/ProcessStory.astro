@@ -1,0 +1,473 @@
+---
+/**
+ * PROTOTYP: strona „Jak działamy” - pięć etapów jako jazda przypięta do ekranu, z góry na dół
+ * (kierunek zmieniony z poziomego na życzenie właściciela 2026-12-30).
+ * Wzorzec ruchu: BYQ Supply, gem horizontal-pin-scroll-01 (czasy i krzywe bez zmian,
+ * skrypt w src/scripts/processride.ts). Na telefonie i przy ograniczonym ruchu etapy
+ * układają się jeden pod drugim, bez przypinania.
+ *
+ * Opisy i punkty etapów są robocze (do oceny właściciela). Zdjęcia: stock z Unsplash
+ *  01 photo-1667400104764-a5fd01a919b0, pozostałe te same co w sekcji „Pod jednym dachem”.
+ */
+import type { Locale } from '@/i18n';
+import { pathFor } from '@/i18n';
+import { processCopy, icons } from './process-data';
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const pl = lang === 'pl';
+const copy = processCopy(lang);
+
+const photos = ['pj-01', 'ih-01', 'ih-02-v2', 'ih-03', 'ih-08'];
+const points = pl
+  ? [
+      ['Cele i odbiorca', 'Lokalizacje i skala', 'Budżet i termin'],
+      ['Koncept i moodboard', 'Wizualizacje 3D', 'Specyfikacja do produkcji'],
+      ['Prototyp w skali 1:1', 'Dobór materiału i metody', 'Testy montażu'],
+      ['CNC, laser, druk', 'Lakiernia i wykończenie', 'Kontrola jakości'],
+      ['Pakowanie pod trasę', 'Transport w kraju i za granicą', 'Montaż na miejscu'],
+    ]
+  : [
+      ['Goals and audience', 'Locations and scale', 'Budget and deadline'],
+      ['Concept and moodboard', '3D visualisations', 'Production-ready specs'],
+      ['Full-scale prototype', 'Material and method', 'Installation tests'],
+      ['CNC, laser, print', 'Paint shop and finishing', 'Quality control'],
+      ['Route-ready packing', 'Domestic and international transport', 'On-site installation'],
+    ];
+const t = pl
+  ? {
+      eye: 'Jak działamy',
+      scroll: 'Przewiń',
+      cta: 'Rozpocznij projekt',
+      ctaH: 'Zacznijmy od pierwszego etapu.',
+    }
+  : {
+      eye: 'How we work',
+      scroll: 'Scroll',
+      cta: 'Start the project',
+      ctaH: 'Let’s start with stage one.',
+    };
+const total = String(copy.steps.length).padStart(2, '0');
+---
+
+<div class="pj" data-pj>
+  {/* dawne otwarcie (pj-hero) ukryte na życzenie właściciela 2026-12-31: stronę otwiera oś pięciu etapów */}
+  <slot />
+
+  <div class="pj-track" data-pj-track>
+    <div class="pj-stage" data-pj-stage>
+      <div class="pj-rail" data-pj-rail>
+        {
+          copy.steps.map(([title, text], i) => (
+            <article class="pj-panel" data-pj-panel>
+              <div class="pj-copy" data-pj-copy>
+                <div class="pj-meta">
+                  <span class="pj-ico">
+                    <svg
+                      viewBox="0 0 48 48"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.75"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                      set:html={icons[i]}
+                    />
+                  </span>
+                  <span class="pj-num">0{i + 1}</span>
+                </div>
+                <h2 class="pj-word">{title}</h2>
+                <p class="pj-text">{text}</p>
+                <ul class="pj-points">
+                  {points[i].map((p) => <li>{p}</li>)}
+                </ul>
+              </div>
+              <figure class="pj-media">
+                <img
+                  class="pj-img"
+                  data-pj-img
+                  src={`/assets/imgc/stock/${photos[i]}.lg.webp`}
+                  alt=""
+                  width="1600"
+                  height="1200"
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
+                />
+                <span class="pj-ghost" aria-hidden="true">0{i + 1}</span>
+              </figure>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="pj-index" aria-hidden="true">
+        <span class="pj-current" data-pj-current>01</span><span class="pj-total"> / {total}</span>
+      </div>
+      <div class="pj-bar" aria-hidden="true"><span class="pj-fill" data-pj-fill></span></div>
+    </div>
+  </div>
+
+  <section class="pj-cta">
+    <h2 class="pj-cta__h">{t.ctaH}</h2>
+    <a class="pj-cta__btn" href={pathFor('contact', lang)}>{t.cta}</a>
+  </section>
+</div>
+
+<style is:global>
+  .pj {
+    --pj-ink: #fff;
+    --pj-body: #9a988f;
+    --pj-line: #2a2a2a;
+    --pj-card: #141414;
+    --pj-yellow: var(--signal-yellow, #efd32b);
+    color: var(--pj-ink);
+  }
+  html.st-light .pj {
+    --pj-ink: #0a0a0a;
+    --pj-body: #3d3b37;
+    --pj-line: rgba(10, 10, 10, 0.16);
+    --pj-card: #fff;
+  }
+
+  /* ---------- otwarcie ---------- */
+  .pj-hero {
+    box-sizing: border-box;
+    min-height: 100vh;
+    min-height: 100svh;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 140px 40px 90px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+  .pj-eye {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: var(--pj-body);
+  }
+  .pj-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--pj-yellow);
+  }
+  .pj-h1 {
+    margin: 26px 0 0;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: clamp(48px, 9.4vw, 168px);
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    max-width: 12ch;
+  }
+  html.st-light .pj-h1 {
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: -0.045em;
+  }
+  .pj-lede {
+    margin: 34px 0 0;
+    max-width: 520px;
+    font-weight: 300;
+    font-size: 19px;
+    line-height: 1.65;
+    color: var(--pj-body);
+  }
+  .pj-scroll {
+    position: absolute;
+    left: 40px;
+    bottom: 40px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--pj-body);
+  }
+  .pj-scroll span {
+    width: 1px;
+    height: 44px;
+    background: linear-gradient(to bottom, var(--pj-yellow), transparent);
+    animation: pj-drop 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    transform-origin: top;
+  }
+  @keyframes pj-drop {
+    0% { transform: scaleY(0); opacity: 1; }
+    70% { transform: scaleY(1); opacity: 1; }
+    100% { transform: scaleY(1); opacity: 0; }
+  }
+
+  /* ---------- etapy: układ podstawowy (telefon, ograniczony ruch) - jeden pod drugim ---------- */
+  .pj-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 96px;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 40px 24px 96px;
+    box-sizing: border-box;
+  }
+  .pj-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 28px;
+  }
+  .pj-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .pj-ico {
+    display: grid;
+    place-items: center;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: var(--pj-yellow);
+    color: #0a0a0a;
+  }
+  .pj-ico svg {
+    width: 42px;
+    height: 42px;
+  }
+  .pj-num {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    color: var(--pj-body);
+    font-variant-numeric: tabular-nums;
+  }
+  .pj-word {
+    margin: 22px 0 0;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: clamp(38px, 6.2vw, 104px);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+  html.st-light .pj-word {
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: -0.045em;
+  }
+  .pj-text {
+    margin: 22px 0 0;
+    max-width: 420px;
+    font-weight: 300;
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--pj-body);
+  }
+  .pj-points {
+    list-style: none;
+    margin: 26px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-width: 420px;
+  }
+  .pj-points li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid var(--pj-line);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+  .pj-points li::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--pj-yellow);
+    flex: none;
+  }
+  .pj-media {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 1rem;
+    background: var(--pj-card);
+    aspect-ratio: 4 / 3;
+  }
+  .pj-img {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+  }
+  .pj-ghost {
+    position: absolute;
+    right: 22px;
+    bottom: 6px;
+    font-weight: 900;
+    font-size: clamp(72px, 11vw, 190px);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.85);
+    pointer-events: none;
+  }
+  .pj-index,
+  .pj-bar {
+    display: none;
+  }
+
+  /* ---------- etapy: jazda pionowa (włącza ją skrypt klasą is-ride) ---------- */
+  .pj.is-ride .pj-track {
+    position: relative;
+    height: 440vh;
+  }
+  .pj.is-ride .pj-stage {
+    position: relative;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .pj.is-ride .pj-stage {
+    --pj-h: calc((100vh - 72px) * 0.78);
+  }
+  .pj.is-ride .pj-rail {
+    flex-direction: column;
+    gap: 7vh;
+    max-width: none;
+    margin: 0;
+    padding: calc(72px + (100vh - 72px) * 0.11) calc((100vw - 84vw) / 2) 0;
+    will-change: transform;
+  }
+  .pj.is-ride .pj-panel {
+    flex: 0 0 var(--pj-h);
+    height: var(--pj-h);
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: center;
+  }
+  .pj.is-ride .pj-copy {
+    grid-area: 1 / 1;
+    justify-self: start;
+    z-index: 2;
+    width: 40%;
+    will-change: transform, opacity;
+  }
+  /* ciemna wersja pisze wersalikami, więc tytuł musi być mniejszy, żeby nie wchodził na zdjęcie */
+  html:not(.st-light) .pj.is-ride .pj-word {
+    font-size: clamp(34px, 4.3vw, 72px);
+  }
+  .pj.is-ride .pj-media {
+    grid-area: 1 / 1;
+    justify-self: end;
+    width: 54%;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  .pj.is-ride .pj-img {
+    height: 112%;
+    will-change: transform;
+  }
+  .pj.is-ride .pj-index {
+    display: block;
+    position: absolute;
+    left: clamp(1.25rem, 3vw, 2.5rem);
+    bottom: 1.9rem;
+    z-index: 3;
+    font-size: 0.8rem;
+    line-height: 1;
+    letter-spacing: 0.12em;
+    font-variant-numeric: tabular-nums;
+    color: var(--pj-ink);
+  }
+  .pj-current {
+    display: inline-block;
+    width: 2.4ch;
+    will-change: transform, opacity;
+  }
+  .pj-total {
+    color: var(--pj-body);
+  }
+  .pj.is-ride .pj-bar {
+    display: block;
+    position: absolute;
+    inset: auto 0 0 0;
+    z-index: 3;
+    height: 2px;
+    background: var(--pj-line);
+  }
+  .pj-fill {
+    display: block;
+    height: 100%;
+    transform: scaleX(0);
+    transform-origin: left center;
+    will-change: transform;
+    background: var(--pj-yellow);
+  }
+
+  /* ---------- zamknięcie ---------- */
+  .pj-cta {
+    box-sizing: border-box;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 40px 40px clamp(96px, 12vw, 160px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .pj-cta__h {
+    margin: 0;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: clamp(28px, 3.6vw, 56px);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  html.st-light .pj-cta__h {
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: -0.035em;
+  }
+  .pj-cta__btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 18px 34px;
+    border-radius: 999px;
+    background: var(--pj-yellow);
+    color: #0a0a0a;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+      background 0.3s,
+      color 0.3s;
+  }
+  .pj-cta__btn:hover {
+    background: var(--pj-ink);
+    color: var(--pj-card);
+  }
+  @media (max-width: 900px) {
+    .pj-hero {
+      padding: 120px 24px 90px;
+    }
+    .pj-scroll {
+      left: 24px;
+    }
+    .pj-cta {
+      padding: 24px 24px 96px;
+    }
+  }
+</style>

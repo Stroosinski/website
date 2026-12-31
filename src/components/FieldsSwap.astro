@@ -1,0 +1,310 @@
+---
+/**
+ * PROTOTYP „Obszary specjalizacji” na motywie BYQ Supply sticky-media-swap-01
+ * (życzenie właściciela 2026-12-31). Teksty i zdjęcia te same co w Services.astro.
+ * Po lewej przewijają się trzy obszary, po prawej stoi przyklejona rama, w której
+ * zdjęcia zmieniają się zasłoną z góry lub z dołu. Strona się nie zatrzymuje.
+ * Bez numerów (właściciel ich nie chce). Do 900 px zwykły układ: zdjęcie pod tekstem.
+ */
+import { useTranslations, type Locale } from '@/i18n';
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+// piktogramy obszarów, ta sama kreska co na „Jak działamy” (siatka 48, linia 1.75)
+const icons = [
+  // witryna z manekinem
+  '<rect x="6" y="7" width="36" height="34" rx="2"/><path d="M6 14h36"/><circle cx="24" cy="22" r="3.5"/><path d="M16.5 41c0-9 3-13.5 7.5-13.5S31.500 32 31.500 41"/>',
+  // eksponat na postumencie pod dwoma reflektorami
+  '<path d="M5 42h38"/><rect x="15" y="27" width="18" height="15"/><path d="M24 11l7 5.500-2.700 8.500h-8.600L17 16.500z"/><path d="M8 5l5 6M40 5l-5 6"/>',
+  // reflektor sceniczny ze snopem światła
+  '<path d="M27 5l12 7-5.500 9.500-12-7z"/><path d="M39 12l4-2.500M23.500 16L10 42M31 20.500L36 42"/><path d="M5 42h38"/>',
+];
+
+const fields = [
+  {
+    title: t('cap.c1t'),
+    desc: t('cap.c1d'),
+    items: [t('cap.c1a'), t('cap.c1b'), t('cap.c1c'), t('cap.c1e')],
+    img: '/assets/imgc/field-01-pos.lg.webp',
+  },
+  {
+    title: t('cap.c2t'),
+    desc: t('cap.c2d'),
+    items: [t('cap.c2a'), t('cap.c2b'), t('cap.c2c'), t('cap.c2e')],
+    img: '/assets/imgc/retail-exhibitions.lg.webp',
+  },
+  {
+    title: t('cap.c3t'),
+    desc: t('cap.c3d'),
+    items: [t('cap.c3a'), t('cap.c3b'), t('cap.c3c'), t('cap.c3e')],
+    img: '/assets/imgc/events-hero.lg.webp',
+  },
+];
+---
+
+<section class="fs" data-fs aria-label={t('cap.eye')}>
+  <div class="fs-inner">
+    <div class="fs-list">
+      <div class="fs-eye">{t('cap.eye')}</div>
+      {
+        fields.map((f, i) => (
+          <div class="fs-step" data-fs-step>
+            <div class:list={['fs-entry', i === 0 && 'is-active']} data-fs-entry>
+              <span class="fs-ico" aria-hidden="true">
+                <svg
+                  viewBox="0 0 48 48"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  set:html={icons[i]}
+                />
+              </span>
+              <h3 class="fs-title">{f.title}</h3>
+              <p class="fs-desc">{f.desc}</p>
+              <ul class="fs-items">
+                {f.items.map((item) => (
+                  <li>
+                    <span aria-hidden="true" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              <img class="fs-inline" src={f.img} alt={f.title} loading="lazy" decoding="async" />
+            </div>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="fs-stage" aria-hidden="true">
+      <div class="fs-frame">
+        {
+          fields.map((f, i) => (
+            <img
+              data-fs-media
+              src={f.img}
+              alt=""
+              loading={i === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+              style={i === 0 ? undefined : 'opacity: 0'}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="../scripts/fieldswap.ts"></script>
+
+<style>
+  /* overflow-x: hidden na opakowaniu strony wyłącza position: sticky; clip tnie tak samo, a sticky działa */
+  :global(body:has([data-fs])),
+  :global(.site:has([data-fs])) {
+    overflow-x: clip !important;
+    overflow-y: visible !important;
+  }
+  .fs {
+    --fs-fg: #f4f2ec;
+    --fs-dim: rgba(244, 242, 236, 0.28);
+    --fs-mid: rgba(244, 242, 236, 0.55);
+    --fs-frame: #18191a;
+    --fs-border: #2a2b2c;
+    border-bottom: 1px solid #161616;
+  }
+  :global(html.st-light) .fs {
+    --fs-fg: #0a0a0a;
+    --fs-dim: rgba(10, 10, 10, 0.26);
+    --fs-mid: rgba(10, 10, 10, 0.55);
+    --fs-frame: #e6e3da;
+    --fs-border: rgba(10, 10, 10, 0.1);
+    border-bottom-color: rgba(10, 10, 10, 0.08);
+  }
+  .fs-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 0 40px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    column-gap: clamp(2rem, 5vw, 5rem);
+  }
+  .fs-eye {
+    padding-top: 12px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: var(--signal-yellow, #efd32b);
+  }
+  :global(html.st-light) .fs-eye {
+    color: #0a0a0a;
+  }
+  .fs-step {
+    display: grid;
+    align-items: center;
+    min-height: 100vh;
+  }
+  /* pierwszy obszar zaczyna się zaraz pod niskim nagłówkiem strony */
+  .fs-step:first-of-type {
+    min-height: 74vh;
+    align-items: start;
+    padding-top: clamp(48px, 9vh, 96px);
+  }
+  .fs-entry {
+    color: var(--fs-dim);
+    cursor: pointer;
+    transition: color 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .fs-entry:hover {
+    color: var(--fs-mid);
+  }
+  .fs-entry.is-active {
+    color: var(--fs-fg);
+    cursor: default;
+  }
+  .fs-ico {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 26px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    color: inherit;
+    transition:
+      background-color 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+      color 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    transform: scale(0.86);
+    transform-origin: left center;
+  }
+  .fs-ico svg {
+    width: 38px;
+    height: 38px;
+  }
+  .fs-entry.is-active .fs-ico {
+    background: var(--signal-yellow, #efd32b);
+    border-color: var(--signal-yellow, #efd32b);
+    color: #0a0a0a;
+    transform: none;
+  }
+  .fs-title {
+    margin: 0;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: clamp(34px, 4vw, 62px);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+  }
+  :global(html.st-light) .fs-title {
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: -0.04em;
+  }
+  .fs-desc {
+    margin: 26px 0 0;
+    max-width: 520px;
+    font-weight: 300;
+    font-size: 17px;
+    line-height: 1.75;
+    color: inherit;
+    opacity: 0.72;
+  }
+  .fs-items {
+    list-style: none;
+    margin: 30px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 14px;
+    color: inherit;
+    opacity: 0.86;
+  }
+  .fs-items li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .fs-items span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--signal-yellow, #efd32b);
+  }
+  .fs-inline {
+    display: none;
+  }
+  .fs-stage {
+    position: relative;
+    min-height: 100%;
+  }
+  .fs-frame {
+    position: sticky;
+    top: calc(72px + 1.5rem);
+    height: calc(100vh - 72px - 3rem);
+    border-radius: 1rem;
+    border: 1px solid var(--fs-border);
+    background: var(--fs-frame);
+    overflow: hidden;
+    isolation: isolate;
+    transform: translateZ(0);
+  }
+  .fs-frame img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    will-change: transform, clip-path, opacity;
+  }
+
+  @media (max-width: 900px) {
+    .fs-inner {
+      display: block;
+      padding: 0 20px;
+    }
+    .fs-stage {
+      display: none;
+    }
+    .fs-step,
+    .fs-step:first-of-type {
+      min-height: 0;
+      padding: 44px 0;
+    }
+    .fs-entry,
+    .fs-entry:hover {
+      color: var(--fs-fg);
+      cursor: default;
+    }
+    .fs-ico {
+      background: var(--signal-yellow, #efd32b);
+      border-color: var(--signal-yellow, #efd32b);
+      color: #0a0a0a;
+      transform: none;
+    }
+    .fs-inline {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 16px;
+      margin-top: 30px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fs-entry,
+    .fs-ico {
+      transition-duration: 0.001ms;
+    }
+  }
+</style>

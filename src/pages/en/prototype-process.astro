@@ -1,0 +1,21 @@
+---
+/**
+ * PROTOTYP: strona „Jak działamy” - pięć etapów jako pozioma jazda (BYQ horizontal-pin-scroll-01),
+ * pod nią skrót na jednej osi z piktogramami. Poza indeksem wyszukiwarek i poza mapą strony.
+ */
+import Page from '@/layouts/Page.astro';
+import ProcessStory from '@/components/ProcessStory.astro';
+import ProcessTimeline from '@/components/ProcessTimeline.astro';
+---
+
+<Page lang="en" route="studio" noindex>
+  <ProcessStory lang="en">
+    <ProcessTimeline lang="en" />
+  </ProcessStory>
+</Page>
+
+<script>
+  import '@/scripts/veil';
+  import '@/scripts/reveal';
+  import '@/scripts/processride';
+</script>

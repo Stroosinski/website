@@ -1,0 +1,12 @@
+---
+/**
+ * PROTOTYP nowej strony głównej ("opowieść przewijana") - do obejrzenia obok
+ * obecnej. Nie jest indeksowany i nie trafia do mapy strony.
+ */
+import Page from '@/layouts/Page.astro';
+import Story from '@/components/Story.astro';
+---
+
+<Page lang="en" route="home" noindex>
+  <Story lang="en" />
+</Page>

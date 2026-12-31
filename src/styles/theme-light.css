@@ -1,0 +1,515 @@
+/* ============================================================
+   MOTYW JASNY (prototyp, 2026-12-30)
+
+   Jasna wersja całego serwisu, zamówiona przez właściciela jako ciąg dalszy
+   jasnej strony głównej (/prototyp-2/). Włącza się klasą `st-light` na <html>
+   (ustawia ją skrypt w Base.astro), więc bez tej klasy strona wygląda
+   dokładnie jak dotąd.
+
+   Dlaczego nadpisania po treści atrybutu style: komponenty są przeniesione
+   1:1 z projektu i mają kolory wpisane w kod. Ich przepisanie na klasy
+   rozwala reguły mobilne z original.css (patrz komentarz w Header.astro).
+   Po zatwierdzeniu motywu warto te wartości przenieść do komponentów.
+
+   Zasady motywu (te same co na /prototyp-2/):
+   - tło papierowe #F4F2EC, tekst #0A0A0A, żółty tylko jako znacznik,
+   - nagłówki zwykłą pisownią, waga 500, ciasne światło,
+   - zdjęcia w kolorze i bez zasłony, w kartach z zaokrąglonymi rogami,
+   - przyciski w kształcie pigułki.
+   ============================================================ */
+
+html.st-light {
+  --tl-paper: #f4f2ec;
+  --tl-card: #ffffff;
+  --tl-sunken: #ebe8df;
+  --tl-ink: #0a0a0a;
+  --tl-body: #3d3b37;
+  --tl-muted: #6b6963;
+  --tl-faint: #a09d95;
+  --tl-line: rgba(10, 10, 10, 0.12);
+  --tl-radius: 20px;
+}
+
+html.st-light,
+html.st-light body {
+  background: var(--tl-paper);
+  color: var(--tl-ink);
+}
+html.st-light .site {
+  background: var(--tl-paper) !important;
+  color: var(--tl-body) !important;
+}
+html.st-light dot-matrix {
+  display: none;
+}
+
+/* ---------- teksty: kolory wpisane w kod ---------- */
+html.st-light .site [style*=' color: #FFFFFF'],
+html.st-light .site [style^='color: #FFFFFF'],
+html.st-light .site [style*=' color: #F4F2EC'] {
+  color: var(--tl-ink) !important;
+}
+html.st-light .site [style*=' color: #C9C7C1'],
+html.st-light .site [style^='color: #C9C7C1'] {
+  color: var(--tl-body) !important;
+}
+html.st-light .site [style*=' color: #9A988F'],
+html.st-light .site [style*=' color: #7E7E7A'] {
+  color: var(--tl-muted) !important;
+}
+html.st-light .site [style*=' color: #3A3A3A'],
+html.st-light .site [style*=' color: #4A4A4A'] {
+  color: var(--tl-faint) !important;
+}
+/* żółte nadtytuły są na papierze nieczytelne - ciemne, z żółtą kropką */
+html.st-light .site [style*='color: var(--signal-yellow)'],
+html.st-light .intro-eyebrow,
+html.st-light .faq-eyebrow,
+html.st-light .legal-eyebrow,
+html.st-light .ih-eyebrow,
+html.st-light .cd-h {
+  color: var(--tl-ink) !important;
+}
+html.st-light .site [style*='letter-spacing: 0.34em'][style*='color: var(--signal-yellow)']::before,
+html.st-light .intro-eyebrow::before,
+html.st-light .faq-eyebrow::before,
+html.st-light .legal-eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 12px;
+  border-radius: 50%;
+  background: var(--signal-yellow, #efd32b);
+  vertical-align: 0;
+}
+
+/* ---------- nagłówki ---------- */
+html.st-light .site :is(h1, h2, h3):not([class^='st-']) {
+  text-transform: none !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.035em !important;
+  line-height: 1.02 !important;
+  word-spacing: normal !important;
+}
+
+/* ---------- linie i powierzchnie ---------- */
+html.st-light .site [style*='solid #161616'],
+html.st-light .site [style*='solid #222222'],
+html.st-light .site [style*='solid #1C1C1C'],
+html.st-light .site [style*='solid #3A3A3A'] {
+  border-color: var(--tl-line) !important;
+}
+html.st-light .site [style*='background: #161616'],
+html.st-light .site [style*='background: var(--surface-stage-raised'] {
+  background: var(--tl-card) !important;
+}
+html.st-light .site [style*='background: #0E0E0E'],
+html.st-light .site [style*='background: #050505'] {
+  background: var(--tl-sunken) !important;
+}
+html.st-light .site [style*='background: #3A3A3A'] {
+  background: var(--tl-line) !important;
+}
+
+/* ---------- nagłówek strony (menu) i stopka ---------- */
+html.st-light .site > header {
+  background: rgba(244, 242, 236, 0.78) !important;
+  border-bottom-color: rgba(10, 10, 10, 0.08) !important;
+}
+html.st-light .site img[style*='invert(1)'] {
+  filter: none !important;
+}
+html.st-light .site > header nav a {
+  color: #55534e !important;
+}
+html.st-light .site > header nav a[aria-current='page'],
+html.st-light .stlm-dnav a:hover {
+  color: var(--tl-ink) !important;
+}
+html.st-light .stlm-burger {
+  color: var(--tl-ink) !important;
+}
+html.st-light [data-mmenu] {
+  background: rgba(244, 242, 236, 0.97) !important;
+  border-bottom-color: var(--tl-line) !important;
+}
+html.st-light [data-mmenu] > a {
+  color: var(--tl-ink) !important;
+  text-transform: none !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.02em !important;
+  border-bottom-color: var(--tl-line) !important;
+}
+html.st-light .stlm-soc {
+  background: transparent !important;
+  border-color: rgba(10, 10, 10, 0.22) !important;
+  border-radius: 999px !important;
+}
+html.st-light .stlm-soc svg,
+html.st-light .stlm-soc-label {
+  color: var(--tl-ink) !important;
+}
+html.st-light .stlm-hdr-cta,
+html.st-light .ds-btn,
+html.st-light .stlm-deck-btn,
+html.st-light .stlm-cform-btn,
+html.st-light .stlm-cc-btn,
+html.st-light .ih-btn {
+  border-radius: 999px !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 14px !important;
+}
+html.st-light .stlm-hdr-cta {
+  font-size: 13px !important;
+  padding: 0 16px !important;
+}
+html.st-light .ds-btn.v-secondary.on-dark {
+  color: var(--tl-ink) !important;
+  border-color: rgba(10, 10, 10, 0.3) !important;
+}
+html.st-light .ds-btn.v-secondary.on-dark:hover {
+  background: var(--tl-ink) !important;
+  color: #fff !important;
+  border-color: var(--tl-ink) !important;
+}
+html.st-light .ds-btn.v-ghost.on-dark {
+  color: var(--tl-ink) !important;
+}
+html.st-light .stlm-fnav:hover {
+  color: #000 !important;
+  text-decoration: underline !important;
+}
+html.st-light .stlm-fmuted:hover {
+  color: var(--tl-ink) !important;
+}
+html.st-light [data-totop] {
+  border-radius: 999px !important;
+  box-shadow: 0 2px 14px rgba(10, 10, 10, 0.18) !important;
+}
+
+/* ---------- zdjęcia: kolor, bez zasłony, karty ---------- */
+html.st-light .site img[data-h-img],
+html.st-light .site img[data-cine-img] {
+  opacity: 1 !important;
+  filter: none !important;
+}
+html.st-light .site [data-hgroup][data-hborder] {
+  border: 0 !important;
+  border-radius: var(--tl-radius) !important;
+  overflow: hidden !important;
+  background: var(--tl-sunken) !important;
+}
+html.st-light .site [style*='inset 0 0 62px'] {
+  box-shadow: none !important;
+}
+
+/* Realizacje: kadr rozdziału jako karta ze zdjęciem, podpis biały na zdjęciu */
+html.st-light .site [data-chapter] {
+  border-top: 0 !important;
+}
+html.st-light .site [data-cine] {
+  margin: 0 8px !important;
+  border-radius: var(--tl-radius) !important;
+  background: var(--tl-sunken) !important;
+  height: 78vh !important;
+}
+html.st-light .site [data-cine] [style*='linear-gradient(180deg']:not([data-cine-cap]) {
+  background: linear-gradient(180deg, rgba(5, 5, 5, 0) 45%, rgba(5, 5, 5, 0.62) 100%) !important;
+}
+html.st-light .site [data-cine] h2,
+html.st-light .site [data-cine] [data-cine-cap] p {
+  color: #fff !important;
+}
+html.st-light .site [data-cine] [data-cine-cap] [style*='color: var(--signal-yellow)'] {
+  color: #fff !important;
+  opacity: 0.85;
+}
+html.st-light .site [data-cine-num] {
+  color: rgba(255, 255, 255, 0.16) !important;
+  font-weight: 500 !important;
+}
+html.st-light .site [data-wr-h1] {
+  padding-bottom: 0.08em;
+}
+/* żółta sekcja domykająca Realizacje - jako karta */
+html.st-light .site section[style*='background: var(--signal-yellow); padding: 100px 40px'] {
+  margin: 0 8px 8px !important;
+  border-radius: var(--tl-radius) !important;
+}
+html.st-light .site section[style*='background: var(--signal-yellow)'] :is(h2, div) {
+  color: var(--tl-ink) !important;
+}
+html.st-light .site section[style*='background: var(--signal-yellow)'] div::before {
+  display: none !important;
+}
+
+/* ---------- Możliwości ---------- */
+html.st-light .site [data-tw-cycle] {
+  color: var(--tl-faint) !important;
+}
+html.st-light .site img[src*='logo-mark-white'] {
+  display: none !important;
+}
+html.st-light .stlm-deck {
+  border: 0 !important;
+  border-radius: var(--tl-radius) !important;
+  overflow: hidden;
+}
+/* sekcja „W jednej pracowni" */
+html.st-light .ih {
+  --ih-line: rgba(10, 10, 10, 0.12);
+  background: var(--tl-paper) !important;
+  border-top-color: var(--tl-line) !important;
+}
+html.st-light .ih-h,
+html.st-light .ih-lede b,
+html.st-light .ih-foot p b,
+html.st-light .ih-card:not(.on) .ih-t {
+  color: var(--tl-ink) !important;
+}
+html.st-light .ih-lede,
+html.st-light .ih-foot p {
+  color: var(--tl-body) !important;
+}
+html.st-light .ih-card:not(.on) .ih-n {
+  color: var(--tl-faint) !important;
+}
+html.st-light .ih-card:not(.on) .ih-tags,
+html.st-light .ih-card:not(.on) .ih-go {
+  color: var(--tl-muted) !important;
+}
+html.st-light .ih-foot {
+  border-top-color: var(--tl-line) !important;
+}
+html.st-light .ih-card {
+  border-radius: var(--tl-radius) !important;
+}
+html.st-light .ih-card.on {
+  border-color: transparent !important;
+}
+html.st-light .ih-card.on .ih-bg img {
+  filter: brightness(0.7) !important;
+}
+html.st-light .ih-go {
+  border-radius: 999px !important;
+}
+html.st-light .stlm-deck > div {
+  border-color: transparent !important;
+}
+html.st-light .stlm-deck > div:last-child {
+  border-left-color: var(--tl-line) !important;
+}
+/* karuzela zdjęć z produkcji */
+html.st-light .pcf-card {
+  filter: none !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: var(--tl-sunken) !important;
+  box-shadow: 0 18px 40px rgba(10, 10, 10, 0.16);
+}
+html.st-light .pcf-dim {
+  background: var(--tl-paper) !important;
+}
+html.st-light .pcf-card ~ button,
+html.st-light [data-screen-label='Studio'] button[aria-label] {
+  background: rgba(255, 255, 255, 0.85) !important;
+  border-color: var(--tl-line) !important;
+  color: var(--tl-ink) !important;
+  border-radius: 999px !important;
+}
+
+/* ---------- Kontakt ---------- */
+html.st-light .stlm-cform input,
+html.st-light .stlm-cform textarea {
+  color: var(--tl-ink) !important;
+  border-bottom-color: rgba(10, 10, 10, 0.3) !important;
+}
+html.st-light .stlm-cform input::placeholder,
+html.st-light .stlm-cform textarea::placeholder {
+  color: var(--tl-faint) !important;
+}
+html.st-light .stlm-cform input:focus,
+html.st-light .stlm-cform textarea:focus {
+  border-bottom-color: var(--tl-ink) !important;
+}
+html.st-light .stlm-cform > div:focus-within > label:first-child {
+  color: var(--tl-ink) !important;
+}
+html.st-light .cf-err {
+  color: var(--tl-ink) !important;
+  background: rgba(239, 211, 43, 0.25) !important;
+}
+html.st-light .stlm-contact-mail:hover {
+  color: var(--tl-ink) !important;
+  text-decoration: underline !important;
+}
+html.st-light .site section[style*='padding: 180px 40px 80px'] {
+  margin: 8px !important;
+  border-radius: var(--tl-radius) !important;
+}
+html.st-light .site img[src*='logo-mark'][style*='opacity: 0.0'] {
+  filter: invert(1) !important;
+}
+html.st-light .cd-lg {
+  color: var(--tl-ink) !important;
+  border-bottom-color: rgba(10, 10, 10, 0.3) !important;
+}
+html.st-light .cd-note {
+  color: var(--tl-muted) !important;
+}
+html.st-light .cd-addr {
+  color: var(--tl-body) !important;
+}
+
+/* ---------- nagłówek podstrony, FAQ, teksty prawne ---------- */
+html.st-light .intro-title,
+html.st-light .faq-title,
+html.st-light .legal-title,
+html.st-light .legal-body h2,
+html.st-light .legal-body h3,
+html.st-light .legal-body strong,
+html.st-light .faq-q {
+  color: var(--tl-ink) !important;
+}
+html.st-light .intro-lead,
+html.st-light .faq-a,
+html.st-light .legal-body {
+  color: var(--tl-body) !important;
+}
+html.st-light .intro-note,
+html.st-light .faq-lead,
+html.st-light .faq-cta-text,
+html.st-light .faq-section-title,
+html.st-light .legal-updated,
+html.st-light .legal-table th {
+  color: var(--tl-muted) !important;
+}
+html.st-light .faq-section-title,
+html.st-light .faq-item,
+html.st-light .legal-table td,
+html.st-light .legal-table th {
+  border-bottom-color: var(--tl-line) !important;
+}
+html.st-light .faq-q {
+  text-transform: none;
+  font-weight: 500;
+}
+html.st-light .faq-item:hover .faq-q {
+  color: #000 !important;
+}
+html.st-light .faq-cta {
+  border-top-color: var(--tl-ink) !important;
+}
+html.st-light .faq-cta-link,
+html.st-light .legal-body a,
+html.st-light .stlm-cc-link {
+  color: var(--tl-ink) !important;
+  border-bottom: 1px solid var(--signal-yellow, #efd32b) !important;
+  box-shadow: inset 0 -0.5em 0 rgba(239, 211, 43, 0.35);
+}
+html.st-light .faq-cta-link:hover,
+html.st-light .legal-body a:hover {
+  box-shadow: inset 0 -1.2em 0 rgba(239, 211, 43, 0.6);
+}
+
+/* ---------- baner cookies ---------- */
+html.st-light [data-cookie-banner],
+html.st-light div[style*='z-index: 80'][style*='rgba(10,10,10,0.95)'] {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-top-color: var(--tl-line) !important;
+  box-shadow: 0 -18px 40px rgba(10, 10, 10, 0.08) !important;
+}
+html.st-light div[style*='z-index: 80'] [style*=' color: #C9C7C1'] {
+  color: var(--tl-body) !important;
+}
+html.st-light div[style*='z-index: 80'] [style*='color: var(--signal-yellow)'] {
+  color: var(--tl-ink) !important;
+}
+html.st-light div[style*='z-index: 80'] [style*='background: #222222'] {
+  background: var(--tl-line) !important;
+  border-color: var(--tl-line) !important;
+}
+html.st-light .stlm-cc-btn.is-secondary {
+  color: var(--tl-ink) !important;
+  border-color: rgba(10, 10, 10, 0.35) !important;
+}
+html.st-light .stlm-cc-btn.is-secondary:hover {
+  background: var(--tl-ink) !important;
+  color: #fff !important;
+}
+html.st-light .stlm-cc-btn.is-ghost {
+  color: var(--tl-muted) !important;
+}
+html.st-light .stlm-cc-btn.is-ghost:hover {
+  color: var(--tl-ink) !important;
+}
+html.st-light .stlm-cc-row {
+  background: #fff !important;
+}
+html.st-light .stlm-cc-name {
+  color: var(--tl-ink) !important;
+}
+html.st-light .stlm-cc-track {
+  background: var(--tl-sunken) !important;
+  border-color: rgba(10, 10, 10, 0.3) !important;
+}
+
+@media (max-width: 860px) {
+  html.st-light .site [data-cine] {
+    height: 62vh !important;
+    min-height: 420px !important;
+  }
+}
+
+/* ---------- przeglądarka zdjęć na Realizacjach (galeria po kliknięciu kadru) ---------- */
+html.st-light .stlm-lb-overlay {
+  background: rgba(244, 242, 236, 0.97) !important;
+}
+/* slajdy: bez szarości i czarnych ramek, zaokrąglone, miękki cień */
+html.st-light .stlm-lb-panel [style*='preserve-3d'][style*='overflow: hidden'] {
+  filter: none !important;
+  border: 0 !important;
+  border-radius: var(--tl-radius) !important;
+  background: var(--tl-sunken) !important;
+  box-shadow: 0 30px 70px rgba(10, 10, 10, 0.18) !important;
+}
+/* strzałki */
+html.st-light .stlm-lb-panel button[style*='translateY(-50%)'] {
+  background: #fff !important;
+  border: 1px solid var(--tl-line) !important;
+  border-radius: 999px !important;
+  color: var(--tl-ink) !important;
+  box-shadow: 0 4px 16px rgba(10, 10, 10, 0.1);
+}
+html.st-light .stlm-lb-panel button[style*='translateY(-50%)']:hover {
+  background: var(--signal-yellow, #efd32b) !important;
+  border-color: var(--signal-yellow, #efd32b) !important;
+}
+/* kreski postępu */
+html.st-light .stlm-lb-panel button[style*='height: 2px'] {
+  height: 3px !important;
+  border-radius: 999px !important;
+}
+html.st-light .stlm-lb-panel button[style*='rgba(255, 255, 255, 0.28)'] {
+  background: rgba(10, 10, 10, 0.22) !important;
+}
+html.st-light .stlm-lb-panel button[style*='height: 2px']:not([style*='rgba(255, 255, 255, 0.28)']) {
+  background: var(--tl-ink) !important;
+}
+/* podpis i zamknięcie */
+html.st-light .stlm-lb-panel > div:nth-child(2) > div > div:first-child {
+  color: var(--tl-ink) !important;
+  font-weight: 500 !important;
+  font-size: 18px !important;
+  letter-spacing: -0.02em !important;
+}
+html.st-light .stlm-lb-panel > div:nth-child(2) > div > div:last-child {
+  color: var(--tl-muted) !important;
+}
+html.st-light .stlm-lb-panel > button {
+  border-radius: 999px !important;
+  background: var(--tl-ink) !important;
+  color: #fff !important;
+}

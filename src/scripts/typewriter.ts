@@ -88,6 +88,12 @@ function init() {
     return;
   }
 
+  // prototyp Możliwości (data-tw-fast): fraza stoi krócej i szybciej znika
+  const fast = host.hasAttribute('data-tw-fast');
+  const HOLD = fast ? 650 : 1700;
+  const ERASE = fast ? 13 : 26;
+  const GAP = fast ? 140 : 240;
+
   let s: State = { phase: 'typeL1', idx: 0, ci: 0, next: 0 };
 
   const charDelay = (ch: string) =>
@@ -126,18 +132,18 @@ function init() {
           s.idx++;
         } else {
           s.phase = 'hold';
-          s.next += 1700;
+          s.next += HOLD;
         }
       } else if (s.phase === 'hold') {
         s.phase = 'erase';
       } else if (s.phase === 'erase') {
         if (s.idx > 0) {
           s.idx--;
-          s.next += 26;
+          s.next += ERASE;
         } else {
           s.ci = (s.ci + 1) % cyc.length;
           s.phase = 'type';
-          s.next += 240;
+          s.next += GAP;
         }
       }
     }

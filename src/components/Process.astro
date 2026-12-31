@@ -1,0 +1,266 @@
+---
+/**
+ * PROTOTYP: infografika procesu realizacji zlecenia - pięć etapów z piktogramami.
+ * Badanie potrzeb -> projektowanie -> rozwój techniczny -> produkcja -> logistyka.
+ * Na komputerze oś pozioma, na telefonie pionowa. Bez efektów przewijania.
+ *
+ * Opisy etapów są robocze (napisane przy budowie prototypu, do oceny właściciela).
+ */
+import type { Locale } from '@/i18n';
+import { processCopy, icons } from './process-data';
+
+interface Props {
+  lang: Locale;
+  /** skrót pod stroną „Jak działamy”: mniejszy nagłówek h2 zamiast h1 */
+  recap?: boolean;
+}
+const { lang, recap = false } = Astro.props;
+const pl = lang === 'pl';
+
+const copy = processCopy(lang);
+---
+
+<section class={recap ? 'pr pr--recap' : 'pr'}>
+  <div class="pr-wrap">
+    <div class="pr-head">
+      <div
+        style="font-size: 11px; font-weight: 500; letter-spacing: 0.34em; text-transform: uppercase; color: var(--signal-yellow);"
+      >
+        {recap ? (pl ? 'W skrócie' : 'In short') : copy.eye}
+      </div>
+      {recap ? <h2 class="pr-h pr-h--recap">{pl ? 'Pięć etapów na jednej osi.' : 'Five stages on one line.'}</h2> : <h1 class="pr-h">{copy.h}</h1>}
+      {!recap && <p class="pr-lede">{copy.lede}</p>}
+    </div>
+
+    <ol class="pr-steps">
+      {
+        copy.steps.map(([title, text], i) => (
+          <li class="pr-step" data-reveal style={`transition-delay:${i * 90}ms`}>
+            <div class="pr-rail">
+              <span class="pr-ico">
+                <svg
+                  viewBox="0 0 48 48"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  set:html={icons[i]}
+                />
+              </span>
+              {i < copy.steps.length - 1 && (
+                <span class="pr-link" aria-hidden="true">
+                  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 2l4 4-4 4" />
+                  </svg>
+                </span>
+              )}
+            </div>
+            <div class="pr-body">
+              <span class="pr-n">0{i + 1}</span>
+              <h2 class="pr-t">{title}</h2>
+              <p class="pr-d">{text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style is:global>
+  .pr {
+    --pr-ink: #fff;
+    --pr-body: #9a988f;
+    --pr-line: #2a2a2a;
+    --pr-card: #141414;
+    --pr-ico: 104px;
+  }
+  html.st-light .pr {
+    --pr-ink: #0a0a0a;
+    --pr-body: #3d3b37;
+    --pr-line: rgba(10, 10, 10, 0.16);
+    --pr-card: #fff;
+  }
+  .pr-wrap {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: clamp(72px, 9vw, 128px) 40px clamp(72px, 9vw, 128px);
+    box-sizing: border-box;
+    min-height: calc(100vh - 72px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .pr--recap .pr-wrap {
+    min-height: 0;
+  }
+  .pr-h {
+    margin: 22px 0 0;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--pr-ink);
+    font-size: clamp(38px, 5.4vw, 84px);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+  }
+  html.st-light .pr-h {
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: -0.035em;
+  }
+  .pr-h--recap {
+    font-size: clamp(30px, 3.6vw, 56px);
+  }
+  .pr-lede {
+    margin: 22px 0 0;
+    max-width: 520px;
+    font-weight: 300;
+    font-size: 18px;
+    line-height: 1.65;
+    color: var(--pr-body);
+  }
+  .pr-steps {
+    list-style: none;
+    margin: clamp(48px, 6vw, 88px) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0 clamp(16px, 2vw, 32px);
+  }
+  .pr-rail {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: var(--pr-ico);
+  }
+  .pr-ico {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: var(--pr-ico);
+    height: var(--pr-ico);
+    border-radius: 50%;
+    background: var(--pr-card);
+    border: 1px solid var(--pr-line);
+    color: var(--pr-ink);
+    transition:
+      background 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .pr-ico svg {
+    width: 44px;
+    height: 44px;
+  }
+  .pr-step:hover .pr-ico {
+    background: var(--signal-yellow, #efd32b);
+    border-color: var(--signal-yellow, #efd32b);
+    color: #0a0a0a;
+  }
+  /* łącznik do następnego etapu: linia przerywana ze strzałką pośrodku */
+  .pr-link {
+    position: absolute;
+    left: calc(var(--pr-ico) + 10px);
+    right: calc(-1 * clamp(16px, 2vw, 32px) + 10px);
+    top: 50%;
+    height: 0;
+    border-top: 1.5px dashed var(--pr-line);
+    color: var(--pr-ink);
+  }
+  .pr-link svg {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 14px;
+    height: 14px;
+    padding: 4px;
+    transform: translate(-50%, -50%);
+    background: var(--signal-yellow, #efd32b);
+    color: #0a0a0a;
+    border-radius: 50%;
+    box-sizing: content-box;
+  }
+  .pr-body {
+    margin-top: 28px;
+    padding-right: 8px;
+  }
+  .pr-n {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--pr-body);
+  }
+  .pr-t {
+    margin: 10px 0 0;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--pr-ink);
+    font-size: clamp(18px, 1.6vw, 24px);
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+  }
+  html.st-light .pr-t {
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: -0.02em;
+  }
+  .pr-d {
+    margin: 12px 0 0;
+    font-weight: 300;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--pr-body);
+  }
+
+  @media (max-width: 980px) {
+    .pr {
+      --pr-ico: 72px;
+    }
+    .pr-wrap {
+      padding: 56px 24px 64px;
+    }
+    .pr-steps {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+    .pr-step {
+      display: grid;
+      grid-template-columns: var(--pr-ico) minmax(0, 1fr);
+      gap: 20px;
+    }
+    .pr-rail {
+      height: auto;
+      align-items: flex-start;
+    }
+    .pr-ico svg {
+      width: 32px;
+      height: 32px;
+    }
+    .pr-link {
+      left: 50%;
+      right: auto;
+      top: calc(var(--pr-ico) + 8px);
+      bottom: 8px;
+      height: auto;
+      width: 0;
+      border-top: 0;
+      border-left: 1.5px dashed var(--pr-line);
+    }
+    .pr-link svg {
+      left: 0;
+      top: 50%;
+      transform: translate(-50%, -50%) rotate(90deg);
+    }
+    .pr-body {
+      margin-top: 0;
+      padding: 8px 0 44px;
+    }
+    .pr-step:last-child .pr-body {
+      padding-bottom: 0;
+    }
+  }
+</style>

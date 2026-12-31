@@ -10,6 +10,8 @@ import '@/styles/original.css';
 // Świadome odstępstwa od oryginału, zamówione przez właściciela - trzymane
 // osobno, żeby original.css pozostał wiernym odwzorowaniem projektu.
 import '@/styles/overrides.css';
+// Motyw jasny (prototyp) - działa tylko z klasą `st-light` na <html>.
+import '@/styles/theme-light.css';
 import Analytics from '@/components/Analytics.astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
 import { pathFor, type Locale, type RouteKey } from '@/i18n';
@@ -41,7 +43,7 @@ const preloadFonts = ['/fonts/Roboto-Black.woff2', '/fonts/Roboto-Regular.woff2'
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} class="st-light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -83,7 +85,16 @@ const preloadFonts = ['/fonts/Roboto-Black.woff2', '/fonts/Roboto-Regular.woff2'
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#0A0A0A" />
+    <meta name="theme-color" content="#F4F2EC" />
+
+    <!--
+      Motyw jasny jest motywem całego serwisu (wdrożenie prototypu 2026-12-31): klasa `st-light`
+      stoi na <html> od razu w HTML-u. Zdejmuje ją tylko zachowany do porównania ciemny
+      prototyp strony głównej (/prototyp/, /en/prototype/).
+    -->
+    <script is:inline>
+      if (/\/prototyp(e)?\/$/.test(location.pathname)) document.documentElement.classList.remove('st-light');
+    </script>
 
     <slot name="head" />
   </head>

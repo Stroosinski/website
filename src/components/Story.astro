@@ -1,0 +1,1200 @@
+---
+/**
+ * PROTOTYP strony głównej - wersja "opowieść przewijana".
+ *
+ * Teksty są te same co na obecnej stronie głównej (te same klucze i18n i ten
+ * sam site.*.json) - zmienia się wyłącznie sposób ich podania.
+ *
+ * Ruch pochodzi z biblioteki BYQ Supply (gems), przeniesiony z Reacta na czysty
+ * TypeScript w src/scripts/story.ts:
+ *   - lamp-reveal-01    -> otwarcie: żarnik u góry zapala witrynę i hasło
+ *   - fold-reveal-01 -> portfolio: soczewka przesuwa się po realizacjach
+ * "Wyważony kadr" i cichy finał są własne.
+ *
+ * Bez JS i przy prefers-reduced-motion strona jest zwykłym, czytelnym układem
+ * (klasa .st-on na <html> włącza tryb animowany).
+ */
+import { useTranslations, pathFor, type Locale } from '@/i18n';
+import en from '@/content/site.en.json';
+import showPl from '@/content/showcase.pl.json';
+import showEn from '@/content/showcase.en.json';
+import pl from '@/content/site.pl.json';
+import Button from './Button.astro';
+
+interface Props {
+  lang: Locale;
+  /** 'light' = druga, jasna wersja prototypu (inne otwarcie, jasne tło) */
+  theme?: 'dark' | 'light';
+}
+const { lang, theme = 'dark' } = Astro.props;
+const light = theme === 'light';
+// jasna wersja: zdjęcie stockowe na otwarciu i cztery nasze realizacje w kolażu
+// zdjęcie na otwarciu jasnej wersji: paproć za szkłem ryflowanym (od właściciela, obrócona do poziomu)
+const heroLight = { src: '/assets/imgc/cover/hero-paproc.lg.webp', pos: '50% 50%' };
+// prawa strona kolażu (wybór właściciela 2026-12-30): kadr z „Retail Spaces & Exhibitions" i witryna z miedzianym parawanem
+const collage = ['vogue', 'events-hero', 'retail-exhibition-hero', 'field-01-pos'].map((f) => `/assets/imgc/${f}.lg.webp`);
+const t = useTranslations(lang);
+const services = (lang === 'pl' ? pl : en).services as { n: string; t: string }[];
+const showcase = (lang === 'pl' ? showPl : showEn) as unknown as { hero: string }[];
+const workHref = pathFor('work', lang);
+
+// portfolio: po jednej realizacji z każdej z trzech kategorii, te same zdjęcia co okładki kategorii na Realizacjach
+const photos = showcase.slice(0, 3).map((ch) => '/' + ch.hero.replace(/\.(jpe?g|png)$/i, '.lg.webp'));
+// okładka: Reserved w galerii, wybór właściciela (2026-12-30), napis na ścianie usunięty
+const cover = '/assets/imgc/cover/galeria-bez-napisu.lg.webp';
+const items = services.slice(0, 3).map((sv, i) => ({ title: sv.t, meta: sv.n, src: photos[i] }));
+// hasło dzielone na początek i ostatnie słowo: po zwinięciu karty zostaje na zdjęciu samo ostatnie („seen")
+const h1Words = t('hero.h1').trim().split(/\s+/);
+const h1Last = h1Words.pop() ?? '';
+const h1Lead = h1Words.join(' ');
+---
+
+<script is:inline>
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('st-on');
+  }
+</script>
+
+{light && <script is:inline>document.documentElement.classList.add('st-light');</script>}
+
+<div class:list={['st', light && 'st--light']} data-st-root>
+  <div class="st-progress" aria-hidden="true"><i data-st-progress></i></div>
+  <div class="st-grain" aria-hidden="true"></div>
+
+  <!-- 01 - OTWARCIE -->
+  {
+    light ? (
+      <section class="st-open" data-st-open>
+        <div class="st-open__track" data-st-open-track>
+          <div class="st-open__stage" data-st-open-stage>
+            <div class="st-open__side st-open__side--left" data-st-open-left>
+              <div class="st-open__frame"><img src={collage[0]} alt="" loading="eager" decoding="async" /></div>
+              <div class="st-open__frame st-open__frame--small"><img src={collage[1]} alt="" loading="eager" decoding="async" /></div>
+            </div>
+            <div class="st-open__main is-pale" data-st-open-main>
+              <img
+                src={heroLight.src}
+                style={`object-position:${heroLight.pos}`}
+                alt=""
+                fetchpriority="high"
+                decoding="async"
+                data-st-open-photo
+              />
+              <div class="st-open__over" data-st-open-title>
+                <div class="st-open__head" data-st-open-head>
+                  <h1 class="st-open__title">
+                    <span data-st-open-lead>{h1Lead}</span>{' '}
+                    <span class="st-open__last" data-st-open-last>{h1Last}</span>
+                  </h1>
+                  <p class="st-open__tagline" data-st-open-tagline>{t('hero.tagline')}</p>
+                </div>
+                <div class="st-open__bar">
+                  <span class="st-open__cue" aria-hidden="true"><i></i></span>
+                  <p>{t('hero.standfirst')}</p>
+                  <a class="st-open__pill" href={workHref}>
+                    {t('hero.cta1')}
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="st-open__side st-open__side--right" data-st-open-right>
+              <div class="st-open__frame st-open__frame--small"><img src={collage[2]} alt="" loading="eager" decoding="async" /></div>
+              <div class="st-open__frame"><img src={collage[3]} alt="" loading="eager" decoding="async" /></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    ) : (
+      <section class="st-lamp" data-st-lamp>
+        <div class="st-lamp__pin" data-st-lamp-pin>
+          <div class="st-lamp__stage" data-st-lamp-stage>
+            <img
+              class="st-lamp__photo"
+              data-st-lamp-photo
+              src={cover}
+              alt={t('arch.h3')}
+              fetchpriority="high"
+              decoding="async"
+            />
+            <div class="st-lamp__scrim" aria-hidden="true"></div>
+            <div class="st-lamp__light" aria-hidden="true">
+              <span class="st-lamp__bar"></span>
+            </div>
+            <div class="st-lamp__inner" data-st-lamp-inner>
+              <h1 class="st-lamp__title">{t('hero.h1')}</h1>
+              <div class="st-lamp__copy" data-st-lamp-copy>
+                <p>{t('hero.standfirst')}</p>
+                <div class="st-lamp__actions">
+                  <Button href={workHref} variant="accent" size="lg">{t('hero.cta1')}</Button>
+                  <Button href={pathFor('studio', lang)} variant="secondary" size="lg" onDark>
+                    {t('hero.cta2')}
+                  </Button>
+                </div>
+              </div>
+            </div>
+            <div class="st-hero__cue" data-st-lamp-cue aria-hidden="true"><span><i></i></span></div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- 02 - PORTFOLIO: realizacje rozkładają się jak parawan -->
+  <section class="st-fold" id="st-work" data-st-fold aria-label={t('arch.h3')}>
+    <div class="st-fold__track" data-st-fold-track>
+      <div class="st-fold__stage" data-st-fold-stage>
+        <div class="st-fold__frame" data-st-fold-frame>
+          {
+            items.map((it) => (
+              <figure class="st-fold__item" data-st-fold-item>
+                <img data-st-fold-img src={it.src} alt={it.title} loading="lazy" decoding="async" />
+                <div class="st-fold__strip" data-st-fold-strip aria-hidden="true" />
+                <figcaption class="st-fold__caption" data-st-fold-caption>
+                  <span class="st-fold__meta">{it.meta}</span>
+                  <span class="st-fold__title">{it.title}</span>
+                </figcaption>
+              </figure>
+            ))
+          }
+          <a class="st-fold__hit" href={workHref} aria-label={t('arch.link')}></a>
+        </div>
+        <div class="st-fold__foot" style="display: none">
+          <div class="st-fold__index" aria-hidden="true" style="visibility: hidden">
+            <span data-st-fold-current>01</span>
+            <span class="st-fold__total">/ {String(items.length).padStart(2, '0')}</span>
+          </div>
+          <a class="st-fold__link" href={workHref}>{t('arch.link')}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 - WYWAŻONY KADR -->
+  <section class="st-kadr" data-st-kadr>
+    <div class="st-kadr__pin" data-st-kadr-pin>
+      <div class="st-kadr__stage" data-st-kadr-stage>
+        <img
+          class="st-kadr__bg"
+          data-st-kadr-bg
+          src="/assets/imgc/measured-glimpse-v5.lg.webp"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+        />
+        {light && <span class="st-kadr__polaroid" data-st-kadr-polaroid aria-hidden="true" />}
+        <div class="st-kadr__window" data-st-kadr-window>
+          <img
+            src="/assets/imgc/measured-glimpse-v5.lg.webp"
+            alt={t('alt.measuredGlimpse')}
+            data-st-kadr-img
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <span class="st-kadr__corners" data-st-kadr-corners aria-hidden="true"
+          ><i></i><i></i><i></i><i></i></span
+        >
+        <h2 class="st-kadr__h2" data-st-kadr-h2>{t('phil.h2')}</h2>
+        <p class="st-kadr__body" data-st-kadr-body>{t('phil.body')}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 - CICHY FINAŁ -->
+  <section class="st-end" data-st-end>
+    <p class="st-end__line">
+      <span>{t('cr.endWord1')}</span>
+      <span class="st-end__seen" data-st-end-seen>{t('cr.endWord2')}</span>
+    </p>
+    <span class="st-end__rule" data-st-end-rule aria-hidden="true"></span>
+    <div class="st-end__cta" data-st-end-cta>
+      <Button href={pathFor('contact', lang)} variant="accent" size="lg">{t('nav.cta')}</Button>
+    </div>
+  </section>
+</div>
+
+<style is:global>
+  .st {
+    --st-black: #050505;
+    --st-ink: #0a0a0a;
+    --st-yellow: #efd32b;
+    --st-white: #ffffff;
+    --st-body: #c9c7c1;
+    --st-muted: #7e7e7a;
+    --st-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    background: var(--st-black);
+    margin-top: -72px;
+  }
+  .st-eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--st-yellow);
+  }
+  .st-eyebrow--muted {
+    color: var(--st-muted);
+  }
+
+  /* ---------- postęp całej strony ---------- */
+  .st-progress {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    height: 2px;
+    display: none;
+    pointer-events: none;
+  }
+  .st-on .st-progress {
+    display: block;
+  }
+  .st-progress i {
+    display: block;
+    height: 100%;
+    background: var(--st-yellow);
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  .st-grain {
+    position: fixed;
+    inset: 0;
+    z-index: 39;
+    pointer-events: none;
+    opacity: 0.07;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+    mix-blend-mode: screen;
+  }
+
+  /* ---------- menu schowane do pierwszego przewinięcia ---------- */
+  .st-on .site > header {
+    transition: transform 0.6s var(--st-ease, cubic-bezier(0.16, 1, 0.3, 1)), opacity 0.4s ease !important;
+  }
+  .st-on:not(.st-scrolled):not(.st-light) .site > header {
+    transform: translateY(-100%) !important;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ---------- 01 otwarcie (lampa) ---------- */
+  .st-on .st-lamp__pin {
+    height: 190vh;
+  }
+  .st-lamp__stage {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    min-height: 560px;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    background: var(--st-black);
+  }
+  .st-lamp__light {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  /* zdjęcie na pierwszym widoku: witryna stoi w ciemności i zapala się */
+  .st-lamp__photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 35%;
+    will-change: transform, filter;
+  }
+  .st-on .st-lamp__photo {
+    filter: brightness(0.06);
+    transform: scale(1.06);
+    transition:
+      filter 2.2s ease 0.35s,
+      transform 3.2s cubic-bezier(0.16, 1, 0.3, 1) 0.35s;
+  }
+  .st-on .is-lit .st-lamp__photo {
+    filter: brightness(1);
+    transform: scale(1);
+  }
+  .st-on .is-settled .st-lamp__photo {
+    transition: none;
+  }
+  .st-lamp__scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, rgba(5, 5, 5, 0.92) 0%, rgba(5, 5, 5, 0.5) 30%, rgba(5, 5, 5, 0) 58%),
+      linear-gradient(to bottom, rgba(5, 5, 5, 0.55) 0%, rgba(5, 5, 5, 0) 22%);
+    will-change: opacity;
+  }
+  .st-lamp__bar {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    height: 2px;
+    width: 0;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, #efd32b 18%, #fff 50%, #efd32b 82%, transparent);
+    box-shadow: 0 0 18px 2px rgba(239, 211, 43, 0.55);
+    transition: width 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .is-lit .st-lamp__bar {
+    width: min(34rem, 78%);
+  }
+  .st-lamp__inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0 40px 9vh;
+    text-align: left;
+    will-change: transform;
+  }
+  .st-lamp__title {
+    margin: 0;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--st-white);
+    font-size: clamp(44px, 8.4vw, 150px);
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    max-width: 12ch;
+  }
+  .st-on .st-lamp__title {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(6px);
+    transition:
+      opacity 1s ease 1.1s,
+      transform 1s cubic-bezier(0.16, 1, 0.3, 1) 1.1s,
+      filter 1s ease 1.1s;
+  }
+  .st-on .is-lit .st-lamp__title {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+  .st-lamp__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: 32px;
+    max-width: min(560px, 100%);
+  }
+  .st-on .st-lamp__copy {
+    height: 0;
+    margin-top: 0;
+    overflow: hidden;
+  }
+  .st-lamp__copy p {
+    margin: 0;
+    max-width: 520px;
+    font-weight: 300;
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--st-body);
+  }
+  .st-lamp__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 28px;
+  }
+  html:not(.st-on) .st-hero__cue {
+    display: none;
+  }
+  .st-hero__cue {
+    position: absolute;
+    right: 40px;
+    bottom: 28px;
+    z-index: 4;
+  }
+  .st-hero__cue span {
+    display: block;
+    width: 1px;
+    height: 46px;
+    background: #3a3a3a;
+    position: relative;
+    overflow: hidden;
+  }
+  .st-hero__cue i {
+    position: absolute;
+    left: 0;
+    top: -45%;
+    width: 100%;
+    height: 42%;
+    background: var(--st-yellow);
+    animation: stlm-cue 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  }
+
+  /* ---------- 02 portfolio (parawan) ---------- */
+  .st-fold {
+    background: var(--st-black);
+  }
+  .st-fold.is-live .st-fold__track {
+    height: 520vh;
+  }
+  .st-fold__stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2.4vh;
+    padding: 96px 40px 64px;
+  }
+  .st-fold.is-live .st-fold__stage {
+    height: 100vh;
+    /* bez wiersza pod zdjęciem: równe odstępy, zdjęcie staje na środku wysokości ekranu */
+    padding: 84px 40px 84px;
+    box-sizing: border-box;
+  }
+  .st-fold__frame {
+    position: relative;
+    width: min(1320px, 100%);
+    display: grid;
+    gap: 40px;
+  }
+  .st-fold.is-live .st-fold__frame {
+    display: block;
+    width: min(100%, calc((100vh - 168px) * 1.72));
+    aspect-ratio: 16 / 9.3;
+    perspective: 1500px;
+    overflow: hidden;
+    background: var(--st-black);
+  }
+  .st-fold__item {
+    position: relative;
+    margin: 0;
+  }
+  .st-fold.is-live .st-fold__item {
+    position: absolute;
+    inset: 0;
+  }
+  .st-fold__item img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9.3;
+    object-fit: cover;
+  }
+  .st-fold.is-live .st-fold__item img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    visibility: hidden;
+  }
+  .st-fold__strip {
+    display: none;
+  }
+  .st-fold.is-live .st-fold__strip {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    transform-style: preserve-3d;
+  }
+  .st-fold__panel {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    background-repeat: no-repeat;
+    backface-visibility: hidden;
+    will-change: transform;
+  }
+  .st-fold__shade {
+    position: absolute;
+    inset: 0;
+    background: var(--st-black);
+    pointer-events: none;
+  }
+  .st-fold__caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12vh 32px 28px;
+    background: linear-gradient(to top, rgba(5, 5, 5, 0.86), rgba(5, 5, 5, 0));
+    pointer-events: none;
+  }
+  .st-fold__title {
+    font-weight: 900;
+    font-size: clamp(30px, 5.6vw, 92px);
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    color: var(--st-white);
+  }
+  .st-fold__meta {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--st-yellow);
+  }
+  .st-fold__hit {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+  }
+  .st-fold__foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: min(1320px, 100%);
+  }
+  .st-fold.is-live .st-fold__foot {
+    width: min(100%, calc((100vh - 168px) * 1.72));
+  }
+  .st-fold__index {
+    display: none;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    color: var(--st-yellow);
+    overflow: hidden;
+  }
+  .st-fold.is-live .st-fold__index {
+    display: flex;
+  }
+  .st-fold__index span {
+    display: inline-block;
+  }
+  .st-fold__total {
+    color: var(--st-grey);
+  }
+  .st-fold__link {
+    margin-left: auto;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--st-white);
+    text-decoration: none;
+    transition: color 0.3s ease, border-color 0.3s ease;
+  }
+  .st-fold__link:hover {
+    color: var(--st-yellow);
+    border-color: var(--st-yellow);
+  }
+
+  /* ---------- 03 wyważony kadr ---------- */
+  .st-kadr {
+    background: var(--st-black);
+  }
+  .st-on .st-kadr__pin {
+    height: 300vh;
+  }
+  .st-kadr__stage {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    min-height: 520px;
+    overflow: hidden;
+    /* kadr ląduje w 1/3 szerokości od lewej (życzenie właściciela 2026-12-30), na telefonie zostaje na środku */
+    --ksm: 16.7%;
+  }
+  .st-kadr__bg,
+  .st-kadr__window img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .st-kadr__bg {
+    filter: blur(18px) brightness(0.4) grayscale(0.6);
+    transform: scale(1.12);
+    will-change: opacity;
+  }
+  .st-kadr__window {
+    position: absolute;
+    inset: 0;
+    --kx: 33%;
+    --ky: 15%;
+    --ks: 0%;
+    clip-path: inset(var(--ky) calc(var(--kx) + var(--ks)) var(--ky) calc(var(--kx) - var(--ks)));
+    transform-origin: calc(50% - var(--ksm)) 50%;
+    will-change: clip-path;
+  }
+  .st-kadr__window img {
+    will-change: transform;
+    object-position: 0% 63%;
+  }
+  .st-kadr__corners {
+    position: absolute;
+    left: calc(33% - var(--ksm) - 14px);
+    right: calc(33% + var(--ksm) - 14px);
+    top: calc(15% - 14px);
+    bottom: calc(15% - 14px);
+    pointer-events: none;
+  }
+  .st-kadr__corners i {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border: 0 solid var(--st-yellow);
+  }
+  .st-kadr__corners i:nth-child(1) { left: 0; top: 0; border-width: 1px 0 0 1px; }
+  .st-kadr__corners i:nth-child(2) { right: 0; top: 0; border-width: 1px 1px 0 0; }
+  .st-kadr__corners i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 1px 1px; }
+  .st-kadr__corners i:nth-child(4) { right: 0; bottom: 0; border-width: 0 1px 1px 0; }
+  .st-kadr__h2 {
+    position: absolute;
+    left: calc(-1 * var(--ksm));
+    right: var(--ksm);
+    top: 50%;
+    transform: translateY(-50%);
+    margin: 0;
+    padding: 0 4vw;
+    text-align: center;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--st-white);
+    font-size: clamp(44px, 10.5vw, 190px);
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    mix-blend-mode: difference;
+    pointer-events: none;
+  }
+  .st-kadr__h2 .st-line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.06em;
+  }
+  .st-kadr__h2 .st-line > span {
+    display: block;
+    will-change: transform;
+  }
+  .st-kadr__body {
+    position: absolute;
+    left: calc(67% - var(--ksm) + 56px);
+    bottom: 15%;
+    margin: 0;
+    max-width: 300px;
+    font-weight: 300;
+    font-size: 14px;
+    line-height: 1.75;
+    color: #9a988f;
+  }
+
+  /* ---------- 04 cichy finał ---------- */
+  .st-end {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 44px;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 14vh 24px;
+    background: var(--st-black);
+    text-align: center;
+  }
+  .st-end__line {
+    margin: 0;
+    font-weight: 300;
+    text-transform: uppercase;
+    font-size: clamp(15px, 1.5vw, 22px);
+    letter-spacing: 0.42em;
+    color: var(--st-body);
+  }
+  .st-end__seen {
+    font-weight: 500;
+    color: var(--st-yellow);
+    will-change: color, text-shadow;
+  }
+  .st-end__rule {
+    display: block;
+    width: 1px;
+    height: 72px;
+    background: linear-gradient(to bottom, var(--st-yellow), rgba(239, 211, 43, 0));
+    transform-origin: top center;
+  }
+
+  /* ---------- telefon ---------- */
+  @media (max-width: 860px) {
+    .st-lamp__copy p {
+      font-size: 15px;
+    }
+    .st-lamp__inner {
+      padding: 0 24px 9vh;
+    }
+    .st-lamp__photo {
+      object-position: 42% 50%;
+    }
+    .st-hero__cue {
+      right: 24px;
+      bottom: 20px;
+    }
+    .st-fold__stage,
+    .st-fold.is-live .st-fold__stage {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    .st-fold.is-live .st-fold__frame {
+      width: 100%;
+      aspect-ratio: auto;
+      height: min(64vh, 150vw);
+    }
+    .st-fold.is-live .st-fold__foot {
+      width: 100%;
+    }
+    .st-fold__caption {
+      padding: 10vh 18px 20px;
+    }
+    .st-kadr__stage {
+      --ksm: 0%;
+    }
+    .st-kadr__window {
+      --kx: 14%;
+      --ky: 20%;
+    }
+    .st-kadr__corners {
+      left: calc(14% - 10px);
+      right: calc(14% - 10px);
+      top: calc(20% - 10px);
+      bottom: calc(20% - 10px);
+    }
+    .st-kadr__h2 {
+      font-size: clamp(44px, 15vw, 120px);
+    }
+    .st-kadr__body {
+      left: 24px;
+      right: 24px;
+      bottom: 4vh;
+      max-width: none;
+      font-size: 13px;
+    }
+    .st-end__line {
+      letter-spacing: 0.3em;
+      line-height: 2;
+    }
+  }
+
+  /* ================= JASNA WERSJA (prototyp 2) ================= */
+  .st--light {
+    --st-black: #f4f2ec;
+    --st-ink: #ebe8e0;
+    --st-white: #0a0a0a;
+    --st-body: #3d3b37;
+    --st-muted: #7e7e7a;
+    --st-grey: #8d8a84;
+  }
+  .st--light .st-end__seen {
+    font-weight: 700;
+    color: #0a0a0a;
+  }
+  .st--light .st-end__rule {
+    background: linear-gradient(to bottom, #0a0a0a, rgba(10, 10, 10, 0));
+  }
+  .st--light .st-grain {
+    mix-blend-mode: multiply;
+    opacity: 0.05;
+  }
+  .st-light .site {
+    background: #f4f2ec !important;
+  }
+  .st-light .site > header {
+    background: rgba(244, 242, 236, 0.78) !important;
+    border-bottom-color: rgba(10, 10, 10, 0.08) !important;
+  }
+  .st-light .site > header img {
+    filter: none !important;
+  }
+  .st-light .site > header nav a {
+    color: #55534e !important;
+  }
+  .st-light .site > header .stlm-burger {
+    color: #0a0a0a !important;
+  }
+  .st-light .site > header .stlm-soc {
+    background: transparent !important;
+    border-color: rgba(10, 10, 10, 0.22) !important;
+  }
+  .st-light .site > header .stlm-soc-label {
+    color: #0a0a0a !important;
+  }
+
+  /* otwarcie: duża karta ze zdjęciem, która zwija się do kolażu (BYQ: hero-to-collage-01) */
+  .st-open {
+    --so-edge: 8px;
+    --so-side-w: min(100%, 74vh);
+    background: var(--st-black);
+  }
+  .st-on .st-open__track {
+    height: 250vh;
+  }
+  .st-open__stage {
+    box-sizing: border-box;
+    height: 100vh;
+    height: 100svh;
+    min-height: 560px;
+    padding: 80px var(--so-edge) var(--so-edge);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .st-open__side {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: var(--so-edge);
+  }
+  html:not(.st-on) .st-open__side {
+    display: none;
+  }
+  .st-open__side--left {
+    justify-content: flex-start;
+    align-items: flex-end;
+    padding-right: var(--so-edge);
+  }
+  .st-open__side--right {
+    justify-content: flex-end;
+    align-items: flex-start;
+    padding-left: var(--so-edge);
+  }
+  .st-open__frame {
+    flex: none;
+    width: var(--so-side-w);
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 20px;
+    will-change: transform, opacity;
+  }
+  .st-open__frame--small {
+    width: calc(var(--so-side-w) * 0.69);
+  }
+  .st-open__frame img,
+  .st-open__main > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .st-open__main {
+    position: relative;
+    flex: none;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #d9d5cb;
+  }
+  .st-open__over {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    background:
+      linear-gradient(to bottom, transparent 20%, rgba(7, 7, 8, 0.34) 50%, transparent 80%),
+      linear-gradient(to top, rgba(7, 7, 8, 0.5), transparent 32%);
+  }
+  .st-open__title {
+    margin: 0;
+    padding: 0 3vw;
+    text-align: center;
+    font-weight: 500;
+    font-size: clamp(46px, 9.4vw, 168px);
+    line-height: 1;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+    position: relative;
+  }
+  .st-open__head {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: none;
+  }
+  .st-open__tagline {
+    margin: clamp(10px, 1.4vw, 24px) 0 0;
+    font-weight: 500;
+    font-size: clamp(17px, 2.1vw, 34px);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .st-open__title span {
+    display: inline-block;
+    will-change: transform, opacity;
+  }
+  .st-open__last::first-letter {
+    text-transform: none;
+  }
+  .st-open__bar {
+    position: absolute;
+    left: clamp(16px, 2.6vw, 40px);
+    right: clamp(16px, 2.6vw, 40px);
+    bottom: clamp(32px, 6.5vh, 72px);
+    display: flex;
+    align-items: center;
+    gap: clamp(16px, 3vw, 44px);
+  }
+  .st-open__bar p {
+    flex: 1;
+    margin: 0;
+    max-width: 62ch;
+    font-weight: 500;
+    font-size: clamp(15px, 1.35vw, 20px);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  .st-open__down,
+  .st-open__pill {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 52px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.22);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    color: #fff;
+    text-decoration: none;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+  .st-open__down {
+    width: 52px;
+  }
+  .st-open__pill {
+    margin-left: auto;
+    gap: 28px;
+    padding: 0 24px;
+    font-weight: 500;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+  /* zamiast przycisku ze strzałką: cienka linia, po której spływa kreska (życzenie właściciela 2026-12-31) */
+  .st-open__cue {
+    flex: none;
+    position: relative;
+    width: 2px;
+    height: 56px;
+    margin: 0 12px;
+    overflow: hidden;
+    background: linear-gradient(to bottom, rgba(10, 10, 10, 0.22), rgba(10, 10, 10, 0));
+  }
+  .st-open__cue i {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 60%;
+    background: linear-gradient(to bottom, rgba(10, 10, 10, 0), #0a0a0a 70%, rgba(10, 10, 10, 0));
+    animation: st-open-cue 1.9s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+  }
+  @keyframes st-open-cue {
+    0% {
+      transform: translateY(-100%);
+    }
+    70%,
+    100% {
+      transform: translateY(170%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .st-open__cue i {
+      animation: none;
+      transform: translateY(30%);
+    }
+  }
+  .st-open__down:hover,
+  .st-open__pill:hover {
+    background: var(--st-yellow);
+    color: #0a0a0a;
+  }
+
+  /* portfolio i kadr na jasnym tle */
+  .st--light .st-fold.is-live .st-fold__frame {
+    border-radius: 20px;
+  }
+  .st--light .st-fold__title {
+    color: #fff;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: -0.04em;
+  }
+  .st--light .st-fold__meta {
+    color: #fff;
+  }
+  .st--light .st-fold__index {
+    color: #0a0a0a;
+  }
+  .st--light .st-fold__link {
+    border-bottom-color: rgba(10, 10, 10, 0.3);
+  }
+  .st--light .st-fold__link:hover {
+    color: #0a0a0a;
+    border-color: #0a0a0a;
+  }
+  .st--light .st-kadr__bg {
+    filter: blur(22px) brightness(1.12) saturate(0.55);
+    opacity: 0.5;
+  }
+  .st--light .st-kadr__h2 {
+    color: #fff;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: -0.045em;
+  }
+  .st--light .st-kadr__body {
+    color: #3d3b37;
+  }
+  /* jasna wersja: kadr zamienia się w odbitkę z polaroida (zamiast ramki z narożnikami) */
+  .st--light .st-kadr__corners {
+    display: none;
+  }
+  .st-kadr__polaroid {
+    --pk: 16px;
+    position: absolute;
+    left: calc(33% - var(--ksm) - var(--pk));
+    right: calc(33% + var(--ksm) - var(--pk));
+    top: calc(15% - var(--pk));
+    bottom: calc(15% - 5 * var(--pk));
+    border-radius: 3px;
+    background: #fdfcf8;
+    box-shadow:
+      0 1px 2px rgba(10, 10, 10, 0.12),
+      0 22px 60px rgba(10, 10, 10, 0.22);
+    transform-origin: 50% calc(35svh + var(--pk));
+    will-change: transform, opacity;
+  }
+  .st--light .st-kadr__window {
+    will-change: clip-path, transform;
+  }
+  /* lekka poświata i winieta jak na odbitce natychmiastowej */
+  .st--light .st-kadr__window::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 50% 45%, rgba(255, 236, 200, 0.22), rgba(60, 30, 10, 0.28) 100%),
+      linear-gradient(to bottom, rgba(255, 214, 170, 0.14), rgba(40, 60, 90, 0.12));
+    mix-blend-mode: soft-light;
+    opacity: var(--kf, 0);
+    pointer-events: none;
+  }
+  .st--light .st-kadr__h2 {
+    mix-blend-mode: normal;
+    text-shadow: 0 2px 30px rgba(10, 10, 10, 0.4);
+  }
+  @media (min-width: 768px) {
+    /* napis mieści się w zdjęciu na odbitce */
+    .st--light .st-kadr__h2 {
+      font-size: clamp(40px, 7.2vw, 132px);
+      line-height: 0.96;
+    }
+  }
+  @media (max-width: 767px) {
+    .st-kadr__polaroid {
+      --pk: 11px;
+      left: calc(14% - var(--pk));
+      right: calc(14% - var(--pk));
+      top: calc(20% - var(--pk));
+      bottom: calc(20% - 5 * var(--pk));
+      transform-origin: 50% calc(30svh + var(--pk));
+    }
+  }
+
+  /* jasne zdjęcie na otwarciu: ciemne napisy, bez przyciemnienia */
+  .st-open__main.is-pale .st-open__over {
+    color: #0a0a0a;
+    background: none;
+    text-shadow: 0 0 22px rgba(244, 242, 236, 0.95), 0 0 6px rgba(244, 242, 236, 0.8);
+  }
+  .st-open__main.is-pale .st-open__down,
+  .st-open__main.is-pale .st-open__pill {
+    background: var(--st-yellow);
+    color: #0a0a0a;
+    text-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .st-open__main.is-pale .st-open__down:hover,
+  .st-open__main.is-pale .st-open__pill:hover {
+    background: #0a0a0a;
+    color: #fff;
+  }
+  /* menu w jasnej wersji: stały pasek bez tła (życzenie właściciela 2026-12-30; wcześniej wysuwał się po zbliżeniu myszki) */
+  .st-light .st-root-hdr,
+  html.st-light:has([data-st-root]) .site > header {
+    background: transparent !important;
+    border-bottom-color: transparent !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .st-on .st-open__stage {
+      padding-top: var(--so-edge);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .st-open__stage {
+      flex-direction: column;
+    }
+    .st-open__side {
+      width: 100%;
+      min-height: 0;
+      flex-direction: row;
+      padding: 0;
+    }
+    .st-open__side--left {
+      justify-content: center;
+      align-items: flex-end;
+      padding-bottom: var(--so-edge);
+    }
+    .st-open__side--right {
+      justify-content: center;
+      align-items: flex-start;
+      padding-top: var(--so-edge);
+    }
+    .st-open__frame {
+      width: calc(59% - var(--so-edge) / 2);
+    }
+    .st-open__frame--small {
+      width: calc(41% - var(--so-edge) / 2);
+    }
+    .st-open__title {
+      /* jedna linia także na telefonie: ostatnie słowo musi trafić na środek zwiniętej karty */
+      padding: 0;
+      font-size: clamp(40px, 14.4vw, 84px);
+    }
+    html[lang='pl'] .st-open__title {
+      font-size: clamp(32px, 11.4vw, 84px);
+    }
+    .st-open__bar {
+      flex-wrap: wrap;
+    }
+    .st-open__bar p {
+      flex-basis: 100%;
+      order: -1;
+    }
+  }
+</style>
+
+<script>
+  import '@/scripts/story';
+</script>

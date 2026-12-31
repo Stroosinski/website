@@ -19,13 +19,15 @@ interface Props {
   route: RouteKey;
   /** pary pytanie–odpowiedź do bloku FAQPage; przekazuje wyłącznie strona FAQ */
   faq?: { q: string; a: string }[];
+  /** strony robocze (prototypy) - poza indeksem wyszukiwarek */
+  noindex?: boolean;
 }
-const { lang, route, faq } = Astro.props;
+const { lang, route, faq, noindex = false } = Astro.props;
 const { title, description } = meta[route][lang];
 const fullSchema = route === 'home' || route === 'contact';
 ---
 
-<Base title={title} description={description} lang={lang} route={route}>
+<Base title={title} description={description} lang={lang} route={route} noindex={noindex}>
   <Schema slot="head" lang={lang} full={fullSchema} faq={faq} />
   <div
     class="site"
