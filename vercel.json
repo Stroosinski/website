@@ -18,8 +18,48 @@
       "permanent": true
     },
     {
-      "source": "/pl/:path+",
-      "destination": "/:path+",
+      "source": "/pl/:slug(realizacje|mozliwosci|kontakt|faq|polityka-prywatnosci)/",
+      "destination": "/:slug/",
+      "permanent": true
+    },
+    {
+      "source": "/pl/:slug(portfolio|portfolio-category)/:rest*/",
+      "destination": "/realizacje/",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio/:rest*/",
+      "destination": "/realizacje/",
+      "permanent": true
+    },
+    {
+      "source": "/pl/:slug(polityka-plikow-cookies-eu|terms-and-conditions)/",
+      "destination": "/polityka-prywatnosci/",
+      "permanent": true
+    },
+    {
+      "source": "/pl/:path+/",
+      "destination": "/mozliwosci/",
+      "permanent": true
+    },
+    {
+      "source": "/en/:slug(portfolio|portfolio-category)/:rest*/",
+      "destination": "/en/work/",
+      "permanent": true
+    },
+    {
+      "source": "/en/kontakt/",
+      "destination": "/en/contact/",
+      "permanent": true
+    },
+    {
+      "source": "/en/:slug(author|comments)/:rest*/",
+      "destination": "/en/",
+      "permanent": true
+    },
+    {
+      "source": "/en/:slug(o-stolmar|bank-wiedzy|aranzacje-sklepowe-i-wystawy|budowa-scenografii|produkcja-mebli-na-wymiar|projektowanie-i-urzadzanie-witryn-sklepowych|projektowanie-mebli|projektowanie-pod-druk-3d|projektowanie-scenografii|wydruk-i-prototypy-3d-2d|wykonywanie-mebli-sklepowych-i-ekspozycji|dlaczego-frezowanie-cnc-jest-tak-popularne|druk-3d-rodzaje-filamentow-i-wykorzystanie|fornir-czym-jest-i-zastosowanie|fornir-lite-drewno-kiedy-stosowac|jak-stworzyc-efektowna-scenografie|kolory-jak-je-dobrac-i-laczyc-ze-soba|lakierowanie-drewna-poradnik-krok-po-kroku|malowanie-natryskowe-metody-i-sposoby|metody-spawania-mig-mag-tig-gtaw|pleksi-pcv-poliweglan-hips-roznice-zastosowanie|prototyp-najwazniejsza-czesc-produkcji|witryna-sklepowa-jako-skuteczne-narzedzie-marketingowe)/:rest*/",
+      "destination": "/en/studio/",
       "permanent": true
     },
     {
